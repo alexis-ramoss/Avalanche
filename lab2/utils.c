@@ -1,6 +1,7 @@
 #include <lcom/lcf.h>
 
 #include <stdint.h>
+#include <sys/io.h>
 
 int(util_get_LSB)(uint16_t val, uint8_t *lsb)
 {
@@ -22,7 +23,9 @@ int(util_sys_inb)(int port, uint8_t *value)
 {
     uint32_t buffer;
 
-    sys_inb(port, &uint32_t);
+    if (sys_inb(port, &uint32_t)) return 1;
 
-    return 1;
+    value = buffer;
+
+    return 0;
 }
