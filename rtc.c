@@ -1,6 +1,7 @@
 #include "rtc.h"
 #include <minix/syslib.h>
 #include <minix/sysutil.h>
+#include <stdbool.h>
 
 #define TODO return -1
 
@@ -36,38 +37,28 @@ int rtc_read_date(rtc_date *date) {
     sys_outb(RTC_ADDR_REG, RTC_REG_B);
     sys_inb(RTC_DATA_REG, &dm_reg);
 
+    bool is_binary = dm_reg & RTC_DM_MSK;
+
     uint32_t day_reg;
 
     sys_outb(RTC_ADDR_REG, RTC_REG_DAY);
     sys_inb(RTC_DATA_REG, &day_reg);
 
-    if(dm_reg & RTC_DM_MSK) {
-        date->day = day_reg;
-    } else {
-        date->day = bcd_to_bin(day_reg);
-    }
+    date->day = is_binary ? day_reg : bcd_to_bin(day_reg);
 
     uint32_t month_reg;
 
     sys_outb(RTC_ADDR_REG, RTC_REG_MONTH);
     sys_inb(RTC_DATA_REG, &month_reg);
 
-    if(dm_reg & RTC_DM_MSK) {
-        date->month = month_reg;
-    } else {
-        date->month = bcd_to_bin(month_reg);
-    }
+    date->month = is_binary ? month_reg : bcd_to_bin(month_reg);
 
     uint32_t year_reg;
 
     sys_outb(RTC_ADDR_REG, RTC_REG_YEAR);
     sys_inb(RTC_DATA_REG, &year_reg);
 
-    if(dm_reg & RTC_DM_MSK) {
-        date->year = year_reg;
-    } else {
-        date->year = bcd_to_bin(year_reg);
-    }
+    date->year = is_binary ? year_reg : bcd_to_bin(year_reg);
 
     return 0;
  }
