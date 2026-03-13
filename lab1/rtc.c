@@ -27,7 +27,7 @@ int rtc_read_date(rtc_date *date) {
     sys_inb(RTC_DATA_REG, &uip_reg);
 
     while(uip_reg & RTC_UIP_MSK) {
-        // TODO: add delay
+        tickdelay(1000);
         sys_outb(RTC_ADDR_REG, RTC_REG_A);
         sys_inb(RTC_DATA_REG, &uip_reg);
     }
