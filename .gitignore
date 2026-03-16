@@ -1,0 +1,12 @@
+vscode-workspace/
+
+lab1/.vscode
+lab1/lab1
+
+lab2/lab2
+lab2/output.txt
+lab2/trace.txt
+lab2/timer.o
+lab2/utils.o
+lab2/lab2.o
+lab2/.gdbinit
