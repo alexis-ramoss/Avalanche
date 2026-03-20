@@ -54,13 +54,23 @@ int(timer_test_int)(uint8_t time)
 {
     int ipc_status;
     message msg;
+    int r;
 
-    while ( 1 )
-    { /* You may want to use a different condition */
+    extern int int_counter;
+
+    uint8_t bit_no;
+
+    if ((r = timer_subscribe_int(&bit_no)) != 0){
+        printf("timer_subscribe_int failed with: %d\n", r);
+        return 1;
+    }
+
+    while (int_counter < (time*60))
+    {
         /* Get a request message. */
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0)
         {
-            printf("driver_receive failed with: %d", r);
+            printf("driver_receive failed with: %d\n", r);
             continue;
         }
         if (is_ipc_notify(ipc_status))
@@ -68,9 +78,12 @@ int(timer_test_int)(uint8_t time)
             switch (_ENDPOINT_P(msg.m_source))
             {
             case HARDWARE: /* hardware interrupt notification */
-                if (msg.m_notify.interrupts & irq_set)
+                if (msg.m_notify.interrupts & BIT(bit_no))
                 {                   /* subscribed interrupt */
-                    do_something(); /* process it */
+                     /* process it */
+                    timer_int_handler();
+                    
+                    if ((int_counter % 60) == 0) timer_print_elapsed_time();
                 }
                 break;
             default:
@@ -82,4 +95,11 @@ int(timer_test_int)(uint8_t time)
             /* no standard messages expected: do nothing */
         }
     }
+
+    if ((r = timer_unsubscribe_int()) != 0){
+        printf("timer_unsubscribe_int failed with: %d\n", r);
+        return 1;
+    }
+
+    return 0;
 }
