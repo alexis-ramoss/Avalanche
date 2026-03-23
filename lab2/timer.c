@@ -6,10 +6,45 @@
 #include "i8254.h"
 
 int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
-
-  return 1;
+  if (timer > 2) return 1; 
+  if (freq < 19 || freq > TIMER_FREQ) return 1;
+  
+  uint8_t status;
+  if (timer_get_conf(timer, &status) != 0) return 1;
+  
+  uint8_t control_word = 0;
+  
+  switch (timer) {
+    case 0: control_word |= TIMER_SEL0; break;
+    case 1: control_word |= TIMER_SEL1; break;
+    case 2: control_word |= TIMER_SEL2; break;
+    default: return 1;
+  }
+  
+  control_word |= TIMER_LSB_MSB;
+  
+  control_word |= (status & 0x0F);
+  
+  if (sys_outb(TIMER_CTRL, control_word) != 0) return 1;
+  
+  uint16_t divider = (uint16_t)(TIMER_FREQ / freq);
+  
+  uint8_t timer_port;
+  switch (timer) {
+    case 0: timer_port = TIMER_0; break;
+    case 1: timer_port = TIMER_1; break;
+    case 2: timer_port = TIMER_2; break;
+    default: return 1;
+  }
+  
+  uint8_t lsb, msb;
+  if (util_get_LSB(divider, &lsb) != 0) return 1;
+  if (util_get_MSB(divider, &msb) != 0) return 1;
+  
+  if (sys_outb(timer_port, lsb) != 0) return 1;
+  if (sys_outb(timer_port, msb) != 0) return 1;
+  
+  return 0;
 }
 
 int (timer_subscribe_int)(uint8_t *bit_no) {
