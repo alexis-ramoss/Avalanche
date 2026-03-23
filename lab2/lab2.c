@@ -30,28 +30,17 @@ int main(int argc, char *argv[]) {
 }
 
 int(timer_test_read_config)(uint8_t timer, enum timer_status_field field) {
-  uint8_t status;
-  
-  if (timer_get_conf(timer, &status) != 0) {
-    printf("Error: Failed to read timer %d configuration\n", timer);
-    return 1;
-  }
-  
-  if (timer_display_conf(timer, status, field) != 0) {
-    printf("Error: Failed to display timer %d configuration\n", timer);
-    return 1;
-  }
-  
-  return 0;
+  /* To be implemented by the students */
+  printf("%s is not yet implemented!\n", __func__);
+
+  return 1;
 }
 
 int(timer_test_time_base)(uint8_t timer, uint32_t freq) {
-  if (timer_set_frequency(timer, freq) != 0) {
-    printf("Error: Failed to set timer %d frequency to %u Hz\n", timer, (unsigned)freq);
-    return 1;
-  }
-  
-  return 0;
+  /* To be implemented by the students */
+  printf("%s is not yet implemented!\n", __func__);
+
+  return 1;
 }
 
 int(timer_test_int)(uint8_t time) {
