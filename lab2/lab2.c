@@ -5,6 +5,8 @@
 #include <stdint.h>
 
 
+extern volatile uint32_t timer_interrupts;
+
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
   lcf_set_language("EN-US");
@@ -55,8 +57,43 @@ int(timer_test_time_base)(uint8_t timer, uint32_t freq) {
 }
 
 int(timer_test_int)(uint8_t time) {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  uint8_t bit_no;
+  if (timer_subscribe_int(&bit_no) != 0) return 1;
 
-  return 1;
+  uint32_t irq_set = BIT(bit_no);
+  int ipc_status, r;
+  message msg;
+
+  timer_interrupts = 0;
+  uint8_t elapsed_seconds = 0;
+
+  while (elapsed_seconds < time) {
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+      printf("driver_receive failed with: %d\n", r);
+      continue;
+    }
+
+    if (is_ipc_notify(ipc_status)) {
+      switch (_ENDPOINT_P(msg.m_source)) {
+        case HARDWARE:
+          if (msg.m_notify.interrupts & irq_set) {
+            timer_int_handler();
+
+            if ((timer_interrupts % sys_hz()) == 0) {
+              elapsed_seconds++;
+              if (timer_print_elapsed_time() != 0) {
+                timer_unsubscribe_int();
+                return 1;
+              }
+            }
+          }
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  if (timer_unsubscribe_int() != 0) return 1;
+  return 0;
 }
