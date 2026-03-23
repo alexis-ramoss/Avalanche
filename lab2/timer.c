@@ -32,16 +32,57 @@ void (timer_int_handler)() {
 }
 
 int (timer_get_conf)(uint8_t timer, uint8_t *st) {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
-
-  return 1;
+  if (st == NULL) return 1;
+  if (timer > 2) return 1; 
+  
+  uint8_t readback_cmd = TIMER_RB_CMD | TIMER_RB_COUNT_ | TIMER_RB_SEL(timer);
+  
+  if (sys_outb(TIMER_CTRL, readback_cmd) != 0) return 1;
+  
+  uint8_t timer_port;
+  switch (timer) {
+    case 0: timer_port = TIMER_0; break;
+    case 1: timer_port = TIMER_1; break;  
+    case 2: timer_port = TIMER_2; break;
+    default: return 1;
+  }
+  
+  return util_sys_inb(timer_port, st);
 }
 
-int (timer_display_conf)(uint8_t timer, uint8_t st,
-                        enum timer_status_field field) {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
-
-  return 1;
+int (timer_display_conf)(uint8_t timer, uint8_t st, enum timer_status_field field) {
+  union timer_status_field_val conf;
+  
+  switch (field) {
+    case tsf_all:
+      conf.byte = st;
+      break;
+      
+    case tsf_initial: {
+      uint8_t init_bits = (st & (BIT(5) | BIT(4))) >> 4;
+      switch (init_bits) {
+        case 0: conf.in_mode = INVAL_val; break;
+        case 1: conf.in_mode = LSB_only; break;
+        case 2: conf.in_mode = MSB_only; break;
+        case 3: conf.in_mode = MSB_after_LSB; break;
+        default: return 1;
+      }
+      break;
+    }
+    
+    case tsf_mode: {
+      conf.count_mode = (st & (BIT(3) | BIT(2) | BIT(1))) >> 1;
+      break;
+    }
+    
+    case tsf_base: {
+      conf.bcd = (st & TIMER_BCD) ? true : false;
+      break;
+    }
+    
+    default:
+      return 1;
+  }
+  
+  return timer_print_config(timer, field, conf);
 }
