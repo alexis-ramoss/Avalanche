@@ -5,6 +5,9 @@
 
 #include "i8254.h"
 
+static int timer_hook_id = 0;
+volatile uint32_t timer_interrupts = 0;
+
 int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
   if (timer > 2) return 1; 
   if (freq < 19 || freq > TIMER_FREQ) return 1;
@@ -48,22 +51,22 @@ int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
 }
 
 int (timer_subscribe_int)(uint8_t *bit_no) {
-    /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  if (bit_no == NULL) return 1;
 
-  return 1;
+  *bit_no = (uint8_t)timer_hook_id;
+
+  if (sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &timer_hook_id) != OK) return 1;
+
+  return 0;
 }
 
 int (timer_unsubscribe_int)() {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
-
-  return 1;
+  if (sys_irqrmpolicy(&timer_hook_id) != OK) return 1;
+  return 0;
 }
 
 void (timer_int_handler)() {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  timer_interrupts++;
 }
 
 int (timer_get_conf)(uint8_t timer, uint8_t *st) {
