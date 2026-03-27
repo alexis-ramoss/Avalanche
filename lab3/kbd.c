@@ -28,5 +28,24 @@ int(kbd_unsubscribe_int)()
 
 void (kbc_ih)()
 {
-    
+    uint8_t status;
+
+    sys_inb(KBD_STATUS_REG, &status);
+
+    if ((status & KBD_PARITY) && (status & KBD_TIMEOUT)) {
+        
+    }
+}
+
+int(kbd_get_conf)()
+{
+    uint8_t rbCommand = TIMER_RB_CMD | TIMER_RB_COUNT_ | TIMER_RB_SEL(timer);
+
+    if (sys_outb(TIMER_CTRL, rbCommand)) return 1;
+
+    uint8_t timer_n = 0x00;
+
+    if (util_sys_inb(timer_n, st)) return 1;
+
+    return 0;
 }
