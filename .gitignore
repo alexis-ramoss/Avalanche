@@ -1,13 +1,10 @@
 vscode-workspace/
-.vscode/
 
-lab1/.vscode
+*.o
+
+experiment/io_experiment
+
 lab1/lab1
 
 lab2/lab2
-lab2/output.txt
-lab2/trace.txt
-lab2/timer.o
-lab2/utils.o
-lab2/lab2.o
-lab2/.gdbinit
+lab2/*.txt
