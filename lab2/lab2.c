@@ -73,7 +73,7 @@ int(timer_test_int)(uint8_t time) {
       if (is_ipc_notify(ipc_status)) { 
           switch (_ENDPOINT_P(msg.m_source)) {
               case HARDWARE: 				
-                  if (msg.m_notify.interrupts & bit_no) { 
+                  if (msg.m_notify.interrupts & BIT(bit_no)) { 
                     
                     timer_int_handler();
                     timer_print_elapsed_time();
