@@ -4,6 +4,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+int counter;
+
+int hook_id;
+
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -48,8 +52,38 @@ int(timer_test_time_base)(uint8_t timer, uint32_t freq) {
 }
 
 int(timer_test_int)(uint8_t time) {
-  /* To be implemented by the students */
-  printf("%s is not yet implemented!\n", __func__);
 
-  return 1;
+
+  int r;
+
+  uint8_t bit_no;
+
+  if((r = timer_subscribe_int(&bit_no))) {
+    printf("timer_subscribe_int failed with: %d", r);
+  }
+
+  int ipc_status;
+  message msg;
+
+  while( counter < time ) { 
+      if ( (r = driver_receive(ANY, &msg, &ipc_status)) != 0 ) { 
+          printf("driver_receive failed with: %d", r);
+          continue;
+      }
+      if (is_ipc_notify(ipc_status)) { 
+          switch (_ENDPOINT_P(msg.m_source)) {
+              case HARDWARE: 				
+                  if (msg.m_notify.interrupts & bit_no) { 
+                    
+                    timer_int_handler();
+                    timer_print_elapsed_time();
+
+                  }
+                  break;
+              default:
+                  break; 
+          }
+      }
+  }
+  return 0;
 }
