@@ -65,7 +65,7 @@ int(timer_test_int)(uint8_t time) {
   int ipc_status;
   message msg;
 
-  while( counter < time ) { 
+  while( counter < time * 60 ) { 
       if ( (r = driver_receive(ANY, &msg, &ipc_status)) != 0 ) { 
           printf("driver_receive failed with: %d", r);
           continue;
@@ -76,7 +76,9 @@ int(timer_test_int)(uint8_t time) {
                   if (msg.m_notify.interrupts & BIT(bit_no)) { 
                     
                     timer_int_handler();
-                    timer_print_elapsed_time();
+                    if (counter % 60 == 0) {
+                      timer_print_elapsed_time();
+                    }
 
                   }
                   break;
@@ -85,5 +87,6 @@ int(timer_test_int)(uint8_t time) {
           }
       }
   }
+  timer_unsubscribe_int();
   return 0;
 }
