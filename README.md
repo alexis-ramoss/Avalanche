@@ -67,7 +67,7 @@ We declare that:
 4. We have not used AI tools to generate complete solutions that we present as entirely our own unaided work, and we have avoided plagiarism, whether from AI outputs or other sources.  
 5. If asked, we will provide details of which tools we used, for which files or parts of the project, and how we verified and adapted their outputs.
 
-Signed: Aléxis Ramos, Luís Carlos Guimarães, Clara Correia, `<student name>`  
+Signed: Aléxis Ramos, Luís Carlos Guimarães, Clara Correia, Ricardo Oliveira  
 Date: 16/03/2026
 
 ## Authors and acknowledgment
@@ -78,4 +78,4 @@ Group members:
 Aléxis Ramos (up202404977@up.pt)
 Luís Carlos Guimarães (up202403752@up.pt)
 Clara Correia (up202404979@up.pt)
-<first name> <family name> (<email address>)
+Ricardo Oliveira (up202404557@up.pt)
