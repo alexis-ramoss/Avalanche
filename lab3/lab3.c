@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "kbc.h"
+
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -71,7 +73,7 @@ int(kbd_test_scan)() {
                     if(kbd_print_scancode(!(byte & 0x80), buffer[0] == 0xe0 ? 2 : 1, buffer)) {
                       buffer[0] = 0;
                       break;
-                    };
+                    }
                     if(byte == 0x81) return 0;
                     buffer[0] = 0;
                     
@@ -90,10 +92,62 @@ int(kbd_test_scan)() {
 }
 
 int(kbd_test_poll)() {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
 
-  return 1;
+  int count = 10000;
+  uint32_t stat, scancode_byte;
+
+  uint8_t buffer[2];
+
+
+  while(count--) {
+
+    if(sys_inb(KBC_ST_REG, &stat)) continue;
+
+    if(!(stat & KBC_OBF)) continue;
+
+    if(sys_inb(KBC_OUT_BUF, &scancode_byte)) continue;
+
+    if(stat & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) continue;
+
+    uint8_t byte = scancode_byte & 0xFF;
+
+    if(buffer[0] == 0xe0) {
+      buffer[1] = byte;
+    } else {
+      buffer[0] = byte;
+    }
+
+    if(byte == 0xe0) continue;
+
+    if(kbd_print_scancode(!(byte & 0x80), buffer[0] == 0xe0 ? 2 : 1, buffer)) {
+      buffer[0] = 0;
+      continue;
+    }
+    if(byte == 0x81) break;
+    buffer[0] = 0;
+
+  }
+
+
+
+  // Enable keyboard interrupts
+  uint8_t cmd = KBC_READ_CMD;
+  if(kbc_issue_cmd(cmd)) return 1;
+
+  int r;
+
+  if((r = kbc_read_cmd_response()) == -1) return r;
+
+  // Enable INT
+  uint8_t cmd_byte = (r & 0xFF) | 0x1;
+
+  cmd = KBC_WRITE_CMD;
+
+  if(kbc_issue_cmd(cmd)) return 1;
+
+  if(sys_outb(KBC_IN_BUF, cmd_byte)) return 1;
+
+  return 0;
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {

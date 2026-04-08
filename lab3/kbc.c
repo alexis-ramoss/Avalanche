@@ -22,7 +22,7 @@ int kbc_subscribe_int(uint8_t *bit_no) {
 
   int r;
 
-  if((r = sys_irqsetpolicy(1, IRQ_REENABLE | IRQ_EXCLUSIVE, &hook_id))) return r;
+  if((r = sys_irqsetpolicy(KBC_IRQ, IRQ_REENABLE | IRQ_EXCLUSIVE, &hook_id))) return r;
 
   return 0;
 }
@@ -39,14 +39,49 @@ int kbc_unsubscribe_int() {
 void (kbc_ih)() {
     uint32_t st;
 
-    if((status = sys_inb(KBC_ST_CMD, &st))) return;
+    if((status = sys_inb(KBC_ST_REG, &st))) return;
 
-    status = (st & KBC_PARITY) | (st & KBC_TIMEOUT);
-
+    status = st & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR);
 
     if(st & KBC_OBF) {
-        if((status = sys_inb(KBC_IN_OUT, &scancode_byte))) return;
+        status = sys_inb(KBC_OUT_BUF, &scancode_byte);
     } else {
         status = 1;
     }
+}
+
+int kbc_issue_cmd(uint8_t cmd) {
+    int counter = 0;
+    uint32_t stat;
+
+    while ( counter++ < 20 ) {
+        sys_inb(KBC_ST_REG, &stat); /* assuming it returns OK */
+        /* loop while 8042 input buffer is not empty */
+        if( (stat & KBC_ST_IBF) == 0 ) {
+           sys_outb(KBC_CMD_REG, cmd); /* no args command */
+           return 0;
+        }
+    tickdelay(micros_to_ticks(DELAY_US));
+    }
+    return 1;
+}
+
+
+int kbc_read_cmd_response() {
+    int counter = 0;
+    uint32_t data, stat;
+
+    while( counter++ < 20 ) {
+        sys_inb(KBC_ST_REG, &stat); /* assuming it returns OK */
+        /* loop while 8042 output buffer is empty */
+        if( stat & KBC_OBF ) {
+            sys_inb(KBC_OUT_BUF, &data); /* ass. it returns OK */
+        if ( (stat & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) == 0 )
+            return data;
+        else
+            return -1;
+    }
+    tickdelay(micros_to_ticks(DELAY_US));
+    }
+    return -1;
 }
