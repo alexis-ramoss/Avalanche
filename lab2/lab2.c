@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-int counter;
+extern int counter;
 
 int main(int argc, char *argv[]) {
   // sets the language of LCF messages (can be either EN-US or PT-PT)

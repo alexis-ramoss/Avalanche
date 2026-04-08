@@ -5,7 +5,7 @@
 
 #include "i8254.h"
 
-extern int counter;
+int counter;
 
 static int hook_id;
 
