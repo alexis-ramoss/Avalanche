@@ -53,13 +53,13 @@ int(timer_test_time_base)(uint8_t timer, uint32_t freq) {
 
 int(timer_test_int)(uint8_t time) {
 
-
   int r;
 
   uint8_t bit_no;
 
   if((r = timer_subscribe_int(&bit_no))) {
     printf("timer_subscribe_int failed with: %d", r);
+    return 1;
   }
 
   int ipc_status;
@@ -87,6 +87,9 @@ int(timer_test_int)(uint8_t time) {
           }
       }
   }
-  timer_unsubscribe_int();
+  if((r = timer_unsubscribe_int())) {
+    printf("timer_unsubscribe_int failed with: %d", r);
+    return 1;
+  }
   return 0;
 }
