@@ -7,7 +7,7 @@
 
 extern int counter;
 
-extern int hook_id;
+static int hook_id;
 
 int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
   if(freq == 0 || timer > 2) {
