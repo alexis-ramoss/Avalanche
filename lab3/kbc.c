@@ -1,12 +1,15 @@
 #include <lcom/lcf.h>
 #include "kbc.h"
 
-
 static int status;
 
 static uint32_t scancode_byte;
 
 static int hook_id;
+
+#ifdef LAB3
+int counter;
+#endif
 
 int get_status() {
     return status;
@@ -39,15 +42,24 @@ int kbc_unsubscribe_int() {
 void (kbc_ih)() {
     uint32_t st;
 
+    #ifdef LAB3
+    counter++;
+    #endif
+
     if((status = sys_inb(KBC_ST_REG, &st))) return;
 
-    status = st & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR);
-
-    if(st & KBC_OBF) {
-        status = sys_inb(KBC_OUT_BUF, &scancode_byte);
-    } else {
+    if(!(st & KBC_OBF)) {
         status = 1;
-    }
+        return;
+    } 
+
+    #ifdef LAB3
+    counter++;
+    #endif
+
+    if((status = sys_inb(KBC_OUT_BUF, &scancode_byte))) return;
+
+    if(st & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) status = 1;
 }
 
 int kbc_issue_cmd(uint8_t cmd) {
@@ -75,13 +87,37 @@ int kbc_read_cmd_response() {
         sys_inb(KBC_ST_REG, &stat); /* assuming it returns OK */
         /* loop while 8042 output buffer is empty */
         if( stat & KBC_OBF ) {
-            sys_inb(KBC_OUT_BUF, &data); /* ass. it returns OK */
-        if ( (stat & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) == 0 )
-            return data;
-        else
-            return -1;
-    }
-    tickdelay(micros_to_ticks(DELAY_US));
+                sys_inb(KBC_OUT_BUF, &data); /* ass. it returns OK */
+            if ( (stat & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) == 0 )
+                return data;
+            else
+                return -1;
+        }
+        tickdelay(micros_to_ticks(DELAY_US));
     }
     return -1;
+}
+
+int kbc_poll(uint8_t* byte) {
+    uint32_t stat, scan_byte;
+
+    #ifdef LAB3
+    counter++;
+    #endif
+
+    if(sys_inb(KBC_ST_REG, &stat)) return 1;
+
+    if(!(stat & KBC_OBF)) return 1;
+
+    #ifdef LAB3
+    counter++;
+    #endif
+
+    if(sys_inb(KBC_OUT_BUF, &scan_byte)) return 1;
+
+    if(stat & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) return 1;
+
+    *byte = scan_byte & 0xFF;
+
+    return 0;
 }

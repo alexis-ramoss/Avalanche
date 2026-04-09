@@ -32,3 +32,6 @@ uint8_t get_scancode_byte();
 
 int kbc_subscribe_int(uint8_t *bit_no);
 
+int kbc_poll(uint8_t *byte);
+
+

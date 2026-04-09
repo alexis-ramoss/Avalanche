@@ -36,7 +36,7 @@ int(kbd_test_scan)() {
 
   uint8_t bit_no;
 
-  kbc_subscribe_int(&bit_no);
+  if(kbc_subscribe_int(&bit_no)) return 1;
 
   int ipc_status, r;
   message msg;
@@ -74,7 +74,7 @@ int(kbd_test_scan)() {
                       buffer[0] = 0;
                       break;
                     }
-                    if(byte == 0x81) return 0;
+                    if(byte == 0x81) count = 0;
                     buffer[0] = 0;
                     
                 }
@@ -86,30 +86,26 @@ int(kbd_test_scan)() {
           /* no standard messages expected: do nothing */
       }
   }
+  #ifdef LAB3
+  extern int counter;
+  printf("sys_inb() called %d times\n", counter);
+  #endif
 
-  kbc_unsubscribe_int();
+  if(kbc_unsubscribe_int()) return 1;
   return 0;
 }
 
 int(kbd_test_poll)() {
 
-  int count = 10000;
-  uint32_t stat, scancode_byte;
-
+  uint8_t byte;
   uint8_t buffer[2];
 
 
-  while(count--) {
+  while(true) {
+    // poll every 0.5 miliseconds
+    tickdelay(micros_to_ticks(500));
 
-    if(sys_inb(KBC_ST_REG, &stat)) continue;
-
-    if(!(stat & KBC_OBF)) continue;
-
-    if(sys_inb(KBC_OUT_BUF, &scancode_byte)) continue;
-
-    if(stat & (KBC_PARITY_ERR | KBC_TIMEOUT_ERR)) continue;
-
-    uint8_t byte = scancode_byte & 0xFF;
+    if(kbc_poll(&byte)) continue;
 
     if(buffer[0] == 0xe0) {
       buffer[1] = byte;
@@ -128,6 +124,10 @@ int(kbd_test_poll)() {
 
   }
 
+  #ifdef LAB3
+  extern int counter;
+  printf("sys_inb() called %d times\n", counter);
+  #endif
 
 
   // Enable keyboard interrupts
@@ -151,8 +151,70 @@ int(kbd_test_poll)() {
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
 
-  return 1;
+
+  uint8_t timer_bit_no, kbc_bit_no;
+
+  if(kbc_subscribe_int(&kbc_bit_no)) return 1;
+
+  if(timer_subscribe_int(&timer_bit_no)) return 1;
+
+  int ipc_status, r;
+  message msg;
+
+  int counter = 0;
+
+  uint8_t buffer[2];
+
+  while( counter < n * 60 ) { /* You may want to use a different condition */
+    /* Get a request message. */
+    if ( (r = driver_receive(ANY, &msg, &ipc_status)) != 0 ) { 
+        printf("driver_receive failed with: %d", r);
+        continue;
+    }
+    if (is_ipc_notify(ipc_status)) { /* received notification */
+        switch (_ENDPOINT_P(msg.m_source)) {
+            case HARDWARE: /* hardware interrupt notification */
+                if (msg.m_notify.interrupts & BIT(kbc_bit_no)) { /* subscribed interrupt */
+                    counter = 0;
+                    kbc_ih();
+
+                    if(get_status()) 
+                      break;
+                    
+                    uint8_t byte = get_scancode_byte();
+
+                    if(buffer[0] == 0xe0) {
+                      buffer[1] = byte;
+                    } else {
+                      buffer[0] = byte;
+                    }
+
+                    if(byte == 0xe0) break;
+
+                    if(kbd_print_scancode(!(byte & 0x80), buffer[0] == 0xe0 ? 2 : 1, buffer)) {
+                      buffer[0] = 0;
+                      break;
+                    }
+                    if(byte == 0x81) counter = n * 60;
+                    buffer[0] = 0;
+                    
+                }
+                if (msg.m_notify.interrupts & BIT(timer_bit_no)) { 
+                  counter++;
+                }
+                break;
+            default:
+                break; /* no other notifications expected: do nothing */
+          }
+      } else { /* received a standard message, not a notification */
+          /* no standard messages expected: do nothing */
+      }
+  }
+
+  kbc_unsubscribe_int();
+
+  if(timer_unsubscribe_int()) return 1;
+  
+  return 0;
 }
