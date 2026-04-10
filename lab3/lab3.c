@@ -175,6 +175,9 @@ int(kbd_test_timed_scan)(uint8_t n) {
     if (is_ipc_notify(ipc_status)) { /* received notification */
         switch (_ENDPOINT_P(msg.m_source)) {
             case HARDWARE: /* hardware interrupt notification */
+                if (msg.m_notify.interrupts & BIT(timer_bit_no)) { 
+                    counter++;
+                }
                 if (msg.m_notify.interrupts & BIT(kbc_bit_no)) { /* subscribed interrupt */
                     counter = 0;
                     kbc_ih();
@@ -199,9 +202,6 @@ int(kbd_test_timed_scan)(uint8_t n) {
                     if(byte == 0x81) counter = n * 60;
                     buffer[0] = 0;
                     
-                }
-                if (msg.m_notify.interrupts & BIT(timer_bit_no)) { 
-                  counter++;
                 }
                 break;
             default:
