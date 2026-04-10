@@ -50,25 +50,7 @@ static int handle_scancode_byte(uint8_t byte, uint8_t bytes[2], uint8_t *size,
 }
 
 static int read_scancode_poll(uint8_t *byte, bool *error) {
-  if (byte == NULL || error == NULL) {
-    return 1;
-  }
-
-  uint8_t status = 0;
-  if (util_sys_inb(0x64, &status) != 0) {
-    return 1;
-  }
-
-  if ((status & BIT(0)) == 0) {
-    return 1;
-  }
-
-  *error = (status & (BIT(7) | BIT(6))) != 0;
-  if (util_sys_inb(0x60, byte) != 0) {
-    return 1;
-  }
-
-  return 0;
+  return kbc_read_scancode_poll(byte, error);
 }
 
 static int process_keyboard_byte(uint8_t byte, bool error, uint8_t bytes[2],
@@ -177,8 +159,19 @@ int(kbd_test_poll)() {
   uint8_t bytes[2] = {0, 0};
   uint8_t size = 0;
   bool done = false;
+  int ret = 0;
+  uint8_t original_cmd_byte = 0;
 
   kbc_reset_state();
+  util_reset_sys_inb_counter();
+
+  if (kbc_read_cmd_byte(&original_cmd_byte) != 0) {
+    return 1;
+  }
+
+  if (kbc_write_cmd_byte(original_cmd_byte & (~KBC_CB_INT)) != 0) {
+    return 1;
+  }
 
   while (!done) {
     uint8_t byte = 0;
@@ -194,11 +187,20 @@ int(kbd_test_poll)() {
     }
 
     if (handle_scancode_byte(byte, bytes, &size, &done) != 0) {
-      return 1;
+      ret = 1;
+      break;
     }
   }
 
-  return 0;
+  if (kbc_write_cmd_byte(original_cmd_byte) != 0) {
+    ret = 1;
+  }
+
+  if (kbd_print_no_sysinb(util_get_sys_inb_counter()) != 0) {
+    ret = 1;
+  }
+
+  return ret;
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
