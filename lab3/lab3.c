@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "kbc.h"
+#include "utils.h"
 
 static int handle_scancode_byte(uint8_t byte, uint8_t bytes[2], uint8_t *size,
                                 bool *done) {
@@ -48,6 +49,28 @@ static int handle_scancode_byte(uint8_t byte, uint8_t bytes[2], uint8_t *size,
   }
 
   *size = 0;
+  return 0;
+}
+
+static int read_scancode_poll(uint8_t *byte, bool *error) {
+  if (byte == NULL || error == NULL) {
+    return 1;
+  }
+
+  uint8_t status = 0;
+  if (util_sys_inb(0x64, &status) != 0) {
+    return 1;
+  }
+
+  if ((status & BIT(0)) == 0) {
+    return 1;
+  }
+
+  *error = (status & (BIT(7) | BIT(6))) != 0;
+  if (util_sys_inb(0x60, byte) != 0) {
+    return 1;
+  }
+
   return 0;
 }
 
@@ -137,10 +160,31 @@ int(kbd_test_scan)() {
 }
 
 int(kbd_test_poll)() {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  uint8_t bytes[2] = {0, 0};
+  uint8_t size = 0;
+  bool done = false;
 
-  return 1;
+  kbc_reset_state();
+
+  while (!done) {
+    uint8_t byte = 0;
+    bool error = false;
+
+    if (read_scancode_poll(&byte, &error) != 0) {
+      continue;
+    }
+
+    if (error) {
+      size = 0;
+      continue;
+    }
+
+    if (handle_scancode_byte(byte, bytes, &size, &done) != 0) {
+      return 1;
+    }
+  }
+
+  return 0;
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
