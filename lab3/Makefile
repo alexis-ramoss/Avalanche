@@ -2,7 +2,7 @@
 PROG=lab3
 
 # source code files to be compiled
-SRCS = lab3.c timer.c utils.c
+SRCS = lab3.c kbc.c timer.c utils.c
 
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
@@ -12,10 +12,11 @@ CFLAGS += -DLAB3
 # list of library dependencies
 DPADD += ${LIBLCF} ${LIB_NAME}
 LDADD += -llcf -L.
+LDADD += -lkbc
 LDADD += -ltimer
 
-LIB_NAME = libtimer.a
-LIB_SRCS = timer.c utils.c
+LIB_NAME = liblab3.a
+LIB_SRCS = kbc.c timer.c utils.c
 LIB_OBJS = ${LIB_SRCS:.c=.o}
 CLEANFILES += ${LIB_NAME} ${LIB_OBJS}
 
