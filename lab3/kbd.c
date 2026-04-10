@@ -4,7 +4,7 @@
 
 #include <stdint.h>
 
-int hook_id = 9;
+int hook_id = 3; // For notification on bit 3
 uint8_t key_code;
 
 int(kbd_subscribe_int)(uint8_t *bit_no)
