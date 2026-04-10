@@ -96,6 +96,10 @@ int main(int argc, char *argv[]) {
 
 int(kbd_test_scan)() {
   uint8_t bit_no = 0;
+  int ret = 0;
+
+  util_reset_sys_inb_counter();
+
   if (kbc_subscribe_int(&bit_no) != 0) {
     return 1;
   }
@@ -139,7 +143,8 @@ int(kbd_test_scan)() {
             if (kbc_unsubscribe_int() != 0) {
               return 1;
             }
-            return 1;
+            ret = 1;
+            done = true;
           }
         }
         break;
@@ -152,7 +157,11 @@ int(kbd_test_scan)() {
     return 1;
   }
 
-  return 0;
+  if (kbd_print_no_sysinb(util_get_sys_inb_counter()) != 0) {
+    return 1;
+  }
+
+  return ret;
 }
 
 int(kbd_test_poll)() {
