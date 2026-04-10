@@ -18,6 +18,10 @@
 #define KBD_PARITY BIT(7)
 
 #define KBD_MAKE_OR_BREAK BIT(7)
+#define KBD_2_BYTE_IDENTIFIER 0xE0
+#define KBD_ESC_CODE 0x81
+
+uint8_t(get_key_code)();
 
 int(kbd_subscribe_int)(uint8_t *bit_no);
 
