@@ -8,14 +8,16 @@ SRCS = lab3.c
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
 CFLAGS += -pedantic
 CFLAGS += -DLAB3
+CFLAGS += -I../lab2
 
 # list of library dependencies
 DPADD += ${LIBLCF} ${LIB_NAME}
-LDADD += -llcf -L.
+LDADD += -llcf -L. -L../lab2
 LDADD += -llab3
+LDADD += -ltimer
 
 LIB_NAME = liblab3.a
-LIB_SRCS = kbc.c timer.c utils.c
+LIB_SRCS = kbc.c utils.c
 LIB_OBJS = ${LIB_SRCS:.c=.o}
 CLEANFILES += ${LIB_NAME} ${LIB_OBJS}
 

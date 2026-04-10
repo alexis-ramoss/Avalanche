@@ -1,13 +1,15 @@
 #include <lcom/lcf.h>
 
 #include <lcom/lab3.h>
+#include <lcom/timer.h>
 
 #include <stdbool.h>
 #include <stdint.h>
 
 #include "kbc.h"
-#include "timer.h"
 #include "utils.h"
+
+extern volatile uint32_t timer_interrupts;
 
 static int handle_scancode_byte(uint8_t byte, uint8_t bytes[2], uint8_t *size,
                                 bool *done) {
