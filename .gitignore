@@ -2,9 +2,13 @@ vscode-workspace/
 
 *.o
 
+*.gdbinit
+
 experiment/io_experiment
 
 lab1/lab1
 
 lab2/lab2
 lab2/*.txt
+
+lab3/lab3

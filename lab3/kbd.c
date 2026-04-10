@@ -1,18 +1,18 @@
 #include <lcom/lcf.h>
+
 #include <kbd.h>
 
 #include <stdint.h>
 
 int hook_id = 9;
-int key_code;
+uint8_t key_code;
 
 int(kbd_subscribe_int)(uint8_t *bit_no)
 {
     int code;
+    *bit_no = hook_id;
 
     if ((code = sys_irqsetpolicy(KBD_IRQ, IRQ_REENABLE | IRQ_EXCLUSIVE, &hook_id)) != 0) return code;
-
-    *bit_no = hook_id;
 
     return 0;
 }
@@ -29,23 +29,17 @@ int(kbd_unsubscribe_int)()
 void (kbc_ih)()
 {
     uint8_t status;
+    uint8_t discard;
 
-    sys_inb(KBD_STATUS_REG, &status);
+    if (util_sys_inb(KBD_STATUS_REG, &status) != 0) return;
 
-    if ((status & KBD_PARITY) && (status & KBD_TIMEOUT)) {
-        
+    if ((status & KBD_PARITY) || (status & KBD_TIMEOUT)){
+        if (status & KBD_OBF) util_sys_inb(KBD_BUFFER, &discard); // Discard the output buffer in case of error
+
+        printf("ERROR: Keyboard Status Register yield a problem.\n");
     }
-}
 
-int(kbd_get_conf)()
-{
-    uint8_t rbCommand = TIMER_RB_CMD | TIMER_RB_COUNT_ | TIMER_RB_SEL(timer);
-
-    if (sys_outb(TIMER_CTRL, rbCommand)) return 1;
-
-    uint8_t timer_n = 0x00;
-
-    if (util_sys_inb(timer_n, st)) return 1;
-
-    return 0;
+    else if ((status & KBD_OBF) && !(status & KBD_AUX)){
+            util_sys_inb(KBD_BUFFER, &key_code);
+    }
 }

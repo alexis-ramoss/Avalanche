@@ -1,6 +1,6 @@
 #include <lcom/lcf.h>
-
 #include <lcom/lab3.h>
+
 #include <kbd.h>
 
 #include <stdbool.h>
@@ -33,19 +33,18 @@ int main(int argc, char *argv[])
 
 int(kbd_test_scan)()
 {
-    extern int key_code;
+    extern uint8_t key_code;
     uint8_t bit_no;
     int ipc_status;
     message msg;
-
-    fire_escape = 10000; //if anything goes wrong
+    int r;
 
     if ((r = kbd_subscribe_int(&bit_no)) != 0){
         printf("kbd_subscribe_int failed with: %d\n", r);
         return 1;
     }
 
-    while (--fire_escape)
+    while (key_code != 0x81)
     { /* You may want to use a different condition */
         /* Get a request message. */
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0)
@@ -62,6 +61,8 @@ int(kbd_test_scan)()
                 {       /* subscribed interrupt */
                     /* process it */
                     kbc_ih();
+
+                    kbd_print_scancode((key_code & KBD_MAKE_OR_BREAK) ? 0 : 1, 0x1, &key_code);
                 }
                 break;
             default:

@@ -17,10 +17,12 @@
 #define KBD_TIMEOUT BIT(6)
 #define KBD_PARITY BIT(7)
 
-int(kbd_subscribe_int)(uint8_t *bit_no){}
+#define KBD_MAKE_OR_BREAK BIT(7)
 
-int(kbd_unsubscribe_int)(){}
+int(kbd_subscribe_int)(uint8_t *bit_no);
 
-void (kbc_ih)(){}
+int(kbd_unsubscribe_int)();
+
+void(kbc_ih)();
 
 #endif /* _KBD_H_ */
