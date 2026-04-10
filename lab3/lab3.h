@@ -3,11 +3,10 @@
 
 #include <lcom/lcf.h>
 
-int(kbd_test_scan)(){}
+int(kbd_test_scan)() {}
 
-int(kbd_test_poll)(){}
+int(kbd_test_poll)() {}
 
-int(kbd_test_timed_scan)(uint8_t n){}
-
+int(kbd_test_timed_scan)(uint8_t n) {}
 
 #endif /* _LAB3_H_ */
