@@ -192,7 +192,7 @@ int(kbd_test_poll)() {
     }
   }
 
-  if (kbc_write_cmd_byte(original_cmd_byte) != 0) {
+  if (kbc_write_cmd_byte(original_cmd_byte | KBC_CB_INT) != 0) {
     ret = 1;
   }
 
