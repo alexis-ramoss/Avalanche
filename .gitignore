@@ -1,14 +1,10 @@
-vscode-workspace/
+.vscode/
 
 *.o
-
 *.gdbinit
+output.txt
+trace.txt
+lab*/lab*
 
 experiment/io_experiment
 
-lab1/lab1
-
-lab2/lab2
-lab2/*.txt
-
-lab3/lab3
