@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "kbc.h"
+#include "timer.h"
 #include "utils.h"
 
 static int handle_scancode_byte(uint8_t byte, uint8_t bytes[2], uint8_t *size,
@@ -40,10 +41,6 @@ static int handle_scancode_byte(uint8_t byte, uint8_t bytes[2], uint8_t *size,
       return 1;
     }
 
-    if (byte == 0x81) {
-      *done = true;
-    }
-
     *size = 0;
     return 0;
   }
@@ -72,6 +69,23 @@ static int read_scancode_poll(uint8_t *byte, bool *error) {
   }
 
   return 0;
+}
+
+static int process_keyboard_byte(uint8_t byte, bool error, uint8_t bytes[2],
+                                 uint8_t *size, bool *done,
+                                 uint8_t *elapsed_seconds) {
+  if (size == NULL || done == NULL || elapsed_seconds == NULL) {
+    return 1;
+  }
+
+  *elapsed_seconds = 0;
+
+  if (error) {
+    *size = 0;
+    return 0;
+  }
+
+  return handle_scancode_byte(byte, bytes, size, done);
 }
 
 int main(int argc, char *argv[]) {
@@ -188,8 +202,87 @@ int(kbd_test_poll)() {
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
-  /* To be completed by the students */
-  printf("%s is not yet implemented!\n", __func__);
+  uint8_t timer_bit_no = 0;
+  uint8_t kbc_bit_no = 0;
 
-  return 1;
+  if (timer_subscribe_int(&timer_bit_no) != 0) {
+    return 1;
+  }
+
+  if (kbc_subscribe_int(&kbc_bit_no) != 0) {
+    if (timer_unsubscribe_int() != 0) {
+      return 1;
+    }
+    return 1;
+  }
+
+  const uint32_t timer_irq_set = BIT(timer_bit_no);
+  const uint32_t kbc_irq_set = BIT(kbc_bit_no);
+  int ipc_status = 0;
+  int r = 0;
+  message msg;
+  uint8_t bytes[2] = {0, 0};
+  uint8_t size = 0;
+  bool done = false;
+  uint8_t elapsed_seconds = 0;
+
+  timer_interrupts = 0;
+  kbc_reset_state();
+
+  while (!done && elapsed_seconds < n) {
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+      continue;
+    }
+
+    if (!is_ipc_notify(ipc_status)) {
+      continue;
+    }
+
+    switch (_ENDPOINT_P(msg.m_source)) {
+      case HARDWARE:
+        if (msg.m_notify.interrupts & timer_irq_set) {
+          timer_int_handler();
+          if (timer_interrupts % sys_hz() == 0) {
+            elapsed_seconds++;
+          }
+        }
+
+        if (msg.m_notify.interrupts & kbc_irq_set) {
+          kbc_ih();
+
+          uint8_t byte = 0;
+          bool error = false;
+          if (kbc_get_scancode_byte(&byte, &error) != 0) {
+            break;
+          }
+
+          if (process_keyboard_byte(byte, error, bytes, &size, &done,
+                                    &elapsed_seconds) != 0) {
+            if (kbc_unsubscribe_int() != 0) {
+              return 1;
+            }
+            if (timer_unsubscribe_int() != 0) {
+              return 1;
+            }
+            return 1;
+          }
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  if (kbc_unsubscribe_int() != 0) {
+    if (timer_unsubscribe_int() != 0) {
+      return 1;
+    }
+    return 1;
+  }
+
+  if (timer_unsubscribe_int() != 0) {
+    return 1;
+  }
+
+  return 0;
 }
