@@ -8,7 +8,7 @@ static uint32_t scancode_byte;
 static int hook_id;
 
 #ifdef LAB3
-int counter;
+int call_counter;
 #endif
 
 int get_status() {
@@ -43,7 +43,7 @@ void (kbc_ih)() {
     uint32_t st;
 
     #ifdef LAB3
-    counter++;
+    call_counter++;
     #endif
 
     if((status = sys_inb(KBC_ST_REG, &st))) return;
@@ -54,7 +54,7 @@ void (kbc_ih)() {
     } 
 
     #ifdef LAB3
-    counter++;
+    call_counter++;
     #endif
 
     if((status = sys_inb(KBC_OUT_BUF, &scancode_byte))) return;
@@ -102,7 +102,7 @@ int kbc_poll(uint8_t* byte) {
     uint32_t stat, scan_byte;
 
     #ifdef LAB3
-    counter++;
+    call_counter++;
     #endif
 
     if(sys_inb(KBC_ST_REG, &stat)) return 1;
@@ -110,7 +110,7 @@ int kbc_poll(uint8_t* byte) {
     if(!(stat & KBC_OBF)) return 1;
 
     #ifdef LAB3
-    counter++;
+    call_counter++;
     #endif
 
     if(sys_inb(KBC_OUT_BUF, &scan_byte)) return 1;

@@ -87,8 +87,8 @@ int(kbd_test_scan)() {
       }
   }
   #ifdef LAB3
-  extern int counter;
-  printf("sys_inb() called %d times\n", counter);
+  extern int call_counter;
+  printf("sys_inb() called %d times\n", call_counter);
   #endif
 
   if(kbc_unsubscribe_int()) return 1;
@@ -125,8 +125,8 @@ int(kbd_test_poll)() {
   }
 
   #ifdef LAB3
-  extern int counter;
-  printf("sys_inb() called %d times\n", counter);
+  extern int call_counter;
+  printf("sys_inb() called %d times\n", call_counter);
   #endif
 
 
@@ -162,7 +162,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
   int ipc_status, r;
   message msg;
 
-  int counter = 0;
+  extern int counter;
 
   uint8_t buffer[2];
 
@@ -176,7 +176,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
         switch (_ENDPOINT_P(msg.m_source)) {
             case HARDWARE: /* hardware interrupt notification */
                 if (msg.m_notify.interrupts & BIT(timer_bit_no)) { 
-                    counter++;
+                    timer_int_handler();
                 }
                 if (msg.m_notify.interrupts & BIT(kbc_bit_no)) { /* subscribed interrupt */
                     counter = 0;
@@ -212,7 +212,10 @@ int(kbd_test_timed_scan)(uint8_t n) {
       }
   }
 
-  kbc_unsubscribe_int();
+  if(kbc_unsubscribe_int()) {
+    timer_unsubscribe_int();
+    return 1;
+  }
 
   if(timer_unsubscribe_int()) return 1;
   
