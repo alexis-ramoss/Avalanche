@@ -6,7 +6,7 @@
 #include "i8254.h"
 
 int int_counter = 0;
-int hook_id = 10;
+int timer_hook_id = 10;
 
 int(timer_set_frequency)(uint8_t timer, uint32_t freq)
 {
@@ -20,9 +20,9 @@ int(timer_subscribe_int)(uint8_t *bit_no)
 {
     int code;
 
-    if ((code = sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &hook_id)) != 0) return code;
+    if ((code = sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &timer_hook_id)) != 0) return code;
 
-    *bit_no = hook_id;
+    *bit_no = timer_hook_id;
 
     return 0;
 }
@@ -31,7 +31,7 @@ int(timer_unsubscribe_int)()
 {
     int code;
 
-    if ((code = sys_irqrmpolicy(&hook_id)) != 0) return code;
+    if ((code = sys_irqrmpolicy(&timer_hook_id)) != 0) return code;
 
     return 0;
 }
