@@ -73,7 +73,32 @@ int(kbd_test_scan)() {
 }
 
 int(kbd_test_poll)() {
-    return 1;
+    uint8_t data = 0x0;
+    uint8_t scancode[2];
+    int code_size = 0;
+
+    while (data != KBC_ESC_CODE) {
+        if (kbc_read_cmd_response(&data) != 0)
+            continue;
+
+        scancode[code_size++] = data; // Grabs possibly a 1 or 2 byte scan code
+
+        if (data == KBC_2_BYTE_IDENTIFIER && code_size == 1)
+            continue;
+
+        kbd_print_scancode(!(data & KBC_MAKE_OR_BREAK), code_size, scancode);
+
+        code_size = 0;
+
+        tickdelay(micros_to_ticks(DELAY_US / MAX_RETRIES));
+    }
+
+    if (kbc_write_cmd((KBC_ENABLE_INTERRUPTS_KBD), true) != 0) {
+        return 1;
+    }
+    printf("Interrupts back up\n");
+
+    return 0;
 }
 
 int(kbd_test_timed_scan)(uint8_t n) {
