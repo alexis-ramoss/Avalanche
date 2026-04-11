@@ -2,12 +2,13 @@
 PROG=lab3
 
 # source code files to be compiled
-SRCS = lab3.c kbd.c utils.c
+SRCS = lab3.c kbd.c utils.c ../lab2/timer.c
 
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
 CFLAGS += -pedantic
 CFLAGS += -DLAB3
+CFLAGS += -I../lab2
 
 # list of library dependencies (for Lab 2, only LCF library)
 DPADD += ${LIBLCF}

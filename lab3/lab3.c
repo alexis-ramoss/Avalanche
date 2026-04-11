@@ -1,7 +1,7 @@
 #include <lcom/lab3.h>
 #include <lcom/lcf.h>
 
-#include <kbd.h>
+#include "kbd.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -41,7 +41,7 @@ int(kbd_test_scan)() {
         return 1;
     }
 
-    while (get_key_code() != KBD_ESC_CODE) {
+    while (get_key_code() != KBC_ESC_CODE) {
         /* Get a request message. */
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
             printf("driver_receive failed with: %d", r);
@@ -73,44 +73,43 @@ int(kbd_test_scan)() {
 }
 
 int(kbd_test_poll)() {
-    uint8_t status, data;
+    uint8_t data = 0x0;
     uint8_t scancode[2];
-    int size = 0;
+    int code_size = 0;
 
+    while (data != KBC_ESC_CODE) {
+        if (kbc_read_cmd_response(&data) != 0)
+            continue;
 
-    while (true) {
-        if (util_sys_inb(KBD_STATUS_REG, &status) != 0) {
-            printf("Hardware access denied!\n");
-            return 1;
-        }
+        scancode[code_size++] = data; // Grabs possibly a 1 or 2 byte scan code
 
-        if (status & KBD_OBF) {
-            if (status & KBC_READ_CMD) {
-                util_sys_inb(KBD_BUFFER, &data);
-                continue;
-            }
+        if (data == KBC_2_BYTE_IDENTIFIER && code_size == 1)
+            continue;
 
-            if (util_sys_inb(KBC_WRITE_CMD, &data) != 0)
-                break;
+        kbd_print_scancode(!(data & KBC_MAKE_OR_BREAK), code_size, scancode);
 
-            scancode[size++] = data;
-            if (data == KBD_2_BYTE_IDENTIFIER && size == 1)
-                continue;
+        code_size = 0;
 
-            kbd_print_scancode(!(data & KBD_MAKE_OR_BREAK), size, scancode);
-
-            if (data == KBD_ESC_CODE)
-                return 0;
-            size = 0;
-        }
-        tickdelay(micros_to_ticks(20000));
+        tickdelay(micros_to_ticks(DELAY_US / MAX_RETRIES));
     }
+
+    if (kbc_write_cmd((KBC_ENABLE_INTERRUPTS_KBD), true) != 0) {
+        return 1;
+    }
+    printf("Interrupts back up\n");
+
     return 0;
 }
 
-int(kbd_test_timed_scan)(uint8_t n) {
-    /* To be completed by the students */
-    printf("%s is not yet implemented!\n", __func__);
+// Extern variables linked from timer.c
+extern int int_counter;
 
+// Extern variables linked from your kbd.c (Adjust names if you named them
+// differently)
+extern uint8_t scancode[2];
+extern int scancode_size;
+extern bool scancode_ready;
+
+int(kbd_test_timed_scan)(uint8_t n) {
     return 1;
 }
