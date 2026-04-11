@@ -43,4 +43,10 @@ int(kbd_unsubscribe_int)();
 
 void(kbc_ih)();
 
+int(kbc_read_cmd_response)(uint8_t *cmd);
+
+int(kbc_read_cmd_byte)(uint8_t *cmd);
+
+int(kbc_write_cmd)(uint8_t bit, bool value);
+
 #endif /* _KBD_H_ */

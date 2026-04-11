@@ -66,3 +66,91 @@ void(kbc_ih)() {
         currByte = 0;
     }
 }
+
+int(kbc_read_cmd_response)(uint8_t *cmd) {
+    uint8_t status;
+    for (int i = 0; i < MAX_RETRIES; i++){
+        if (util_sys_inb(KBC_STATUS_REG, &status) != 0){
+            printf("Failed to get status register\n");
+            return 1;
+        }
+        
+        if (status & KBC_OBF) {
+            if (util_sys_inb(KBC_BUFFER, cmd) != 0) {
+                printf("Failed to get output from buffer\n");
+                return 1;
+            }
+            return 0;
+        }
+        else tickdelay(micros_to_ticks(DELAY_US));
+    }
+    printf("Couldn't get key code\n");
+    return 1;
+}
+
+int(kbc_read_cmd_byte)(uint8_t *cmd) {
+    uint8_t status;
+
+    if (sys_outb(KBC_CMD_REG, KBC_READ_CMD) != 0) {
+        printf("Failed to send read command\n");
+        return 1;
+    }
+
+    for (int i = 0; i < MAX_RETRIES; i++) {
+        if (util_sys_inb(KBC_STATUS_REG, &status) != 0){
+            printf("Failed to get status register\n");
+            return 1;
+        }
+        
+        if (status & KBC_OBF) {
+            if (util_sys_inb(KBC_BUFFER, cmd) != 0){
+                printf("Failed to get output from buffer\n");
+                return 1;
+            }
+            return 0;
+        } else
+            tickdelay(micros_to_ticks(DELAY_US/MAX_RETRIES));
+    }
+    printf("Couldn't get command byte\n");
+    return 1;
+}
+
+int(kbc_write_cmd)(uint8_t bit, bool value) {
+    uint8_t status;
+    uint8_t cmd;
+
+    if (kbc_read_cmd_byte(&cmd) != 0)
+        return 1;
+
+    if (value)
+        cmd |= bit;
+    else
+        cmd &= ~bit;
+
+    if (sys_outb(KBC_CMD_REG, KBC_WRITE_CMD) != 0) {
+        printf("Failed to send write command\n");
+        return 1;
+    }
+
+    for (int i = 0; i < MAX_RETRIES; i++) {
+        if (util_sys_inb(KBC_STATUS_REG, &status) != 0) {
+            printf("Failed to get status register\n");
+            return 1;
+        }
+
+        if (!(status & KBC_IBF)) {
+            if (sys_outb(KBC_BUFFER, cmd) != 0){
+                printf("Failed to send command byte\n");
+                return 1;
+            }
+            if ((status & (KBC_PARITY | KBC_TIMEOUT)) != 0){
+                printf("Parity/Timeout error\n");
+                return 1;
+            }
+            return 0;
+        }
+        else tickdelay(micros_to_ticks(DELAY_US/MAX_RETRIES));
+    }
+    printf("Couldn't send command byte\n");
+    return 1;
+}
