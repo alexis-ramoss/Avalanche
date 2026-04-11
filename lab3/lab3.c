@@ -111,5 +111,84 @@ extern int scancode_size;
 extern bool scancode_ready;
 
 int(kbd_test_timed_scan)(uint8_t n) {
-    return 1;
+    int ipc_status, r;
+    message msg;
+    uint8_t kbd_bit_no, timer_bit_no;
+
+    // 1. Subscribe to both interrupts
+    if (kbd_subscribe_int(&kbd_bit_no) != 0)
+        return 1;
+    if (timer_subscribe_int(&timer_bit_no) != 0)
+        return 1;
+
+    // Create the masks for checking which interrupt fired
+    uint32_t kbd_irq_set = BIT(kbd_bit_no);
+    uint32_t timer_irq_set = BIT(timer_bit_no);
+
+    int_counter = 0; // Reset the idle timer
+    bool is_esc = false;
+
+    // The default timer frequency is 60Hz. So n seconds = n * 60 interrupts.
+    int time_limit = n * 60;
+
+    // 2. The combined event loop
+    // Runs until ESC is pressed OR the idle time limit is reached
+    while (!is_esc && (int_counter < time_limit)) {
+
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+            printf("driver_receive failed with: %d", r);
+            continue;
+        }
+
+        if (is_ipc_notify(ipc_status)) {
+            switch (_ENDPOINT_P(msg.m_source)) {
+            case HARDWARE:
+
+                // --- TIMER INTERRUPT DETECTED ---
+                if (msg.m_notify.interrupts & timer_irq_set) {
+                    timer_int_handler(); // Increments int_counter
+                }
+
+                // --- KEYBOARD INTERRUPT DETECTED ---
+                if (msg.m_notify.interrupts & kbd_irq_set) {
+                    kbc_ih(); // Read from the KBC buffer
+
+                    // If the scancode is fully assembled (handles 2-byte codes)
+                    if (scancode_ready) {
+
+                        bool make = !(scancode[scancode_size - 1] & 0x80);
+                        kbd_print_scancode(make, scancode_size, scancode);
+
+                        // Check if the released key was ESC (0x81)
+                        if (scancode[scancode_size - 1] == 0x81) {
+                            is_esc = true;
+                        }
+
+                        // CRITICAL STEP: Reset the idle timer because a key was
+                        // pressed!
+                        int_counter = 0;
+
+                        // Reset scancode array state for the next keypress
+                        scancode_size = 0;
+                        scancode_ready = false;
+                    }
+                }
+                break;
+            default:
+                break;
+            }
+        }
+    }
+
+    // 3. Unsubscribe from both devices before exiting
+    if (kbd_unsubscribe_int() != 0){
+        printf("kbd_unsubscribe_int failed");
+        return 1;
+    }
+    if (timer_unsubscribe_int() != 0){
+        printf("timer_unsubscribe_int failed");
+        return 1;
+    }
+
+    return 0;
 }
