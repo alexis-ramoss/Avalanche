@@ -35,13 +35,14 @@ int(kbd_test_scan)() {
     int ipc_status;
     message msg;
     int r;
+    bool esc_pressed = false;
 
     if ((r = kbd_subscribe_int(&bit_no)) != 0) {
         printf("kbd_subscribe_int failed with: %d\n", r);
         return 1;
     }
 
-    while (get_key_code() != KBC_ESC_CODE) {
+    while (!esc_pressed) {
         /* Get a request message. */
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
             printf("driver_receive failed with: %d", r);
@@ -54,6 +55,11 @@ int(kbd_test_scan)() {
                     BIT(bit_no)) { /* subscribed interrupt */
                     /* process it */
                     kbc_ih();
+
+                    if (get_scancode_ready() && get_scancode() == KBC_ESC_CODE) {
+                        esc_pressed = true;
+                        break;
+                    }
                 }
                 break;
             default:
@@ -101,6 +107,66 @@ int(kbd_test_poll)() {
     return 0;
 }
 
+extern int int_counter;
+bool esc_pressed = false;
+
 int(kbd_test_timed_scan)(uint8_t n) {
-    return 1;
+    int ipc_status, r;
+    message msg;
+    uint8_t kbd_bit_no, timer_bit_no;
+
+    if (kbd_subscribe_int(&kbd_bit_no) != 0)
+        return 1;
+    if (timer_subscribe_int(&timer_bit_no) != 0)
+        return 1;
+
+    uint32_t kbd_irq_set = BIT(kbd_bit_no);
+    uint32_t timer_irq_set = BIT(timer_bit_no);
+
+    int_counter = 0;
+
+    int time_limit = n * 60;
+
+    while (!esc_pressed && int_counter < time_limit) {
+
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+            printf("driver_receive failed with: %d", r);
+            continue;
+        }
+
+        if (is_ipc_notify(ipc_status)) {
+            switch (_ENDPOINT_P(msg.m_source)) {
+            case HARDWARE:
+                if (msg.m_notify.interrupts & timer_irq_set) { // Timer Interrupt
+                    timer_int_handler();
+                }
+
+                if (msg.m_notify.interrupts & kbd_irq_set) { // Keyboard Interrupt
+                    kbc_ih();
+
+                    if (get_scancode_ready()) {
+                        if (get_scancode() == KBC_ESC_CODE) {
+                        esc_pressed = true;
+                        break;
+                        }
+                        int_counter = 0;
+                    }
+                }
+                break;
+            default:
+                break;
+            }
+        }
+    }
+
+    if (kbd_unsubscribe_int() != 0){
+        printf("kbd_unsubscribe_int failed");
+        return 1;
+    }
+    if (timer_unsubscribe_int() != 0){
+        printf("timer_unsubscribe_int failed");
+        return 1;
+    }
+
+    return 0;
 }
