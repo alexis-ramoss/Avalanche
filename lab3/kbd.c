@@ -6,13 +6,14 @@
 
 int hook_id_kbd = 3; // For notification on bit 3
 
-uint8_t key_codes[2];
-
 uint8_t scancode[2];
+int scancode_curr_pos = 0;
+int scancode_size = 1;
 bool scancode_ready = false;
-int scancode_size = 0;
 
-uint8_t get_key_code() { return key_codes[0]; }
+int get_scancode_ready() { return scancode_ready; }
+
+uint8_t get_scancode() { return scancode[scancode_size - 1]; }
 
 int(kbd_subscribe_int)(uint8_t *bit_no) {
     int code;
@@ -37,7 +38,8 @@ int(kbd_unsubscribe_int)() {
 void(kbc_ih)() {
     uint8_t status;
     uint8_t data;
-    int currByte = 0;
+
+    scancode_ready = false;
 
     if (util_sys_inb(KBC_STATUS_REG, &status) != 0)
         return;
@@ -52,18 +54,24 @@ void(kbc_ih)() {
     else if ((status & KBC_OBF) && !(status & KBC_AUX)) {
         util_sys_inb(KBC_BUFFER, &data);
 
-        key_codes[currByte] = data;
+        scancode[scancode_curr_pos] = data;
 
-        currByte++;
+        scancode_curr_pos++;
 
-        if (key_codes[0] == KBC_2_BYTE_IDENTIFIER && currByte == 1) {
-            return;
+        if (scancode_curr_pos == 1){
+            if (scancode[0] == KBC_2_BYTE_IDENTIFIER){
+                scancode_size = 2;
+                return;
+            }
+            scancode_size = 1;
         }
 
+        scancode_ready = true;
+        
         bool make = (data & KBC_MAKE_OR_BREAK) ? false : true;
-        kbd_print_scancode(make, currByte, &data);
+        kbd_print_scancode(make, scancode_curr_pos, &data);
 
-        currByte = 0;
+        scancode_curr_pos = 0;
     }
 }
 

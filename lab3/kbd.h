@@ -35,13 +35,17 @@
 #define DELAY_US 20000
 #define MAX_RETRIES 10
 
-uint8_t(get_key_code)();
+int(get_scancode_ready)();
+
+uint8_t(get_scancode)();
+
 
 int(kbd_subscribe_int)(uint8_t *bit_no);
 
 int(kbd_unsubscribe_int)();
 
 void(kbc_ih)();
+
 
 int(kbc_read_cmd_response)(uint8_t *cmd);
 
