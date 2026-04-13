@@ -4,10 +4,20 @@
 #include <stdint.h>
 
 #include "i8254.h"
+#include "timer.h"
 
-int counter;
+static uint32_t counter;
 
 static int hook_id;
+
+uint32_t get_int_counter() {
+  return counter;
+}
+
+void set_int_counter(uint32_t value) {
+  counter = value;
+}
+
 
 int (timer_set_frequency)(uint8_t timer, uint32_t freq) {
   if(freq == 0 || timer > 2) {

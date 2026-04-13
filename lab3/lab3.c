@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "kbc.h"
+#include "timer.h"
 
 
 int main(int argc, char *argv[]) {
@@ -162,11 +163,9 @@ int(kbd_test_timed_scan)(uint8_t n) {
   int ipc_status, r;
   message msg;
 
-  extern int counter;
-
   uint8_t buffer[2];
 
-  while( counter < n * sys_hz() ) { /* You may want to use a different condition */
+  while( get_int_counter() < n * sys_hz() ) { /* You may want to use a different condition */
     /* Get a request message. */
     if ( (r = driver_receive(ANY, &msg, &ipc_status)) != 0 ) { 
         printf("driver_receive failed with: %d", r);
@@ -179,7 +178,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
                     timer_int_handler();
                 }
                 if (msg.m_notify.interrupts & BIT(kbc_bit_no)) { /* subscribed interrupt */
-                    counter = 0;
+                    set_int_counter(0);
                     kbc_ih();
 
                     if(get_status()) 
@@ -199,7 +198,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
                       buffer[0] = 0;
                       break;
                     }
-                    if(byte == 0x81) counter = n * sys_hz();
+                    if(byte == 0x81) set_int_counter(n * sys_hz());
                     buffer[0] = 0;
                     
                 }
