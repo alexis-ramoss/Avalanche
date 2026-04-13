@@ -62,7 +62,7 @@ int(timer_test_int)(uint8_t time) {
   int ipc_status;
   message msg;
 
-  while( counter < time * 60 ) { 
+  while( counter < time * sys_hz() ) { 
       if ( (r = driver_receive(ANY, &msg, &ipc_status)) != 0 ) { 
           printf("driver_receive failed with: %d", r);
           continue;

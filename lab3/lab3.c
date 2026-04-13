@@ -166,7 +166,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
 
   uint8_t buffer[2];
 
-  while( counter < n * 60 ) { /* You may want to use a different condition */
+  while( counter < n * sys_hz() ) { /* You may want to use a different condition */
     /* Get a request message. */
     if ( (r = driver_receive(ANY, &msg, &ipc_status)) != 0 ) { 
         printf("driver_receive failed with: %d", r);
@@ -199,7 +199,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
                       buffer[0] = 0;
                       break;
                     }
-                    if(byte == 0x81) counter = n * 60;
+                    if(byte == 0x81) counter = n * sys_hz();
                     buffer[0] = 0;
                     
                 }
