@@ -1,5 +1,8 @@
 #include <lcom/lcf.h>
 
+#ifndef _LCOM_KBC_H_
+#define _LCOM_KBC_H_
+
 #define KBC_IRQ 1
 
 #define KBC_ST_IBF 0x60
@@ -33,5 +36,7 @@ uint8_t get_scancode_byte();
 int kbc_subscribe_int(uint8_t *bit_no);
 
 int kbc_poll(uint8_t *byte);
+
+#endif
 
 
