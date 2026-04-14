@@ -1,0 +1,15 @@
+*.o
+*.txt
+*.d
+.gdbinit
+compile_run.sh
+
+.DS_Store
+.vscode/
+.minix-src/
+vscode-configuration-2/
+repository-root/
+
+lab1/lab1
+lab2/lab2
+lab3/lab3

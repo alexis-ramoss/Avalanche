@@ -1,0 +1,41 @@
+#include "bitwise.h"
+#include <stdarg.h>
+
+#define TODO return 255
+
+uint8_t clear(uint8_t msk, int pos) { 
+    msk &= ~(1 << pos);
+    return msk;
+}
+
+uint8_t set(uint8_t msk, int pos) { 
+    msk |= (1 << pos);
+    return msk;
+}
+
+bool is_set(uint8_t msk, int pos) { 
+    return msk & (1 << pos);
+}
+
+uint8_t lsb(uint16_t wide_msk) {
+    return wide_msk & 0xFF;
+}
+
+uint8_t msb(uint16_t wide_msk) {
+    return (wide_msk >> 8) & 0xFF;
+}
+
+uint8_t mask(int pos, ...) { 
+    va_list args;
+    va_start(args, pos);
+    uint8_t msk = 0;
+    int bit = pos;
+
+    while (bit != MSK_END){
+        msk |= (1 << bit);
+        bit = va_arg(args, int);
+    }
+
+    va_end(args);
+    return msk;
+}
