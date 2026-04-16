@@ -7,6 +7,7 @@
 
 int int_counter = 0;
 int timer_hook_id = 10;
+int timer_hook_id_orig = 10; 
 
 int(timer_set_frequency)(uint8_t timer, uint32_t freq)
 {
@@ -22,7 +23,7 @@ int(timer_subscribe_int)(uint8_t *bit_no)
 
     if ((code = sys_irqsetpolicy(TIMER0_IRQ, IRQ_REENABLE, &timer_hook_id)) != 0) return code;
 
-    *bit_no = timer_hook_id;
+    *bit_no = timer_hook_id_orig;
 
     return 0;
 }

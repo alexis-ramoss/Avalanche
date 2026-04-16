@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-
+#include "mouse.h"
 
 int main(int argc, char *argv[]) {
     // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -30,9 +30,14 @@ int main(int argc, char *argv[]) {
 }
 
 int(mouse_test_packet)(uint32_t cnt) {
-    /* To be completed */
-    printf("%s(%u): under construction\n", __func__, cnt);
-    return 1;
+    if (mouse_enable_data_reporting() != 0) {
+        printf("error enabling mouse data reporting\n");
+        return 1;
+    }
+
+    
+
+    return 0;
 }
 
 int(mouse_test_async)(uint8_t idle_time) {

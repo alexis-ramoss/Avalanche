@@ -127,7 +127,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
 
     int time_limit = n * 60;
 
-    while (!esc_pressed && int_counter < time_limit) {
+    while (!esc_pressed && (int_counter < time_limit)) {
 
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
             printf("driver_receive failed with: %d", r);
@@ -139,6 +139,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
             case HARDWARE:
                 if (msg.m_notify.interrupts & timer_irq_set) { // Timer Interrupt
                     timer_int_handler();
+                    printf("%d\n", int_counter);
                 }
 
                 if (msg.m_notify.interrupts & kbd_irq_set) { // Keyboard Interrupt
