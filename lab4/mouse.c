@@ -35,7 +35,170 @@ int(mouse_unsubscribe_int)(){
     return 0;
 }
 
+int(status_get_and_check)(uint8_t *status){
+    if (util_sys_inb(KBC_STATUS_REG, status) != 0) {
+        printf("Failed to get status register\n");
+        return 1;
+    }
 
+    if ((*status & KBC_PARITY) || (*status & KBC_TIMEOUT)) {
+        printf("ERROR: KBC Status Register yield a problem.\n");
+        return 1;
+    }
+
+    return 0;
+}
+
+int(mouse_enable_data_reporting_mine)() {
+    uint8_t status;
+
+    uint8_t acknowledge;
+
+    int tries = 0;
+
+    while (tries++ < MAX_TRIES) {
+        if (status_get_and_check(&status) != 0) {
+            return 1;
+        }
+
+        if ((status & KBC_IBF) == 0) {
+            if (sys_outb(KBC_CMD_REG, KBC_WRITE_TO_AUX) != 0) {
+                printf("Failed to get command register\n");
+                return 1;
+            }
+        }
+
+        else {
+            tickdelay(micros_to_ticks(DELAY_US));
+            continue;
+        }
+
+        if (status_get_and_check(&status) != 0) {
+            return 1;
+        }
+
+        if ((status & KBC_IBF) == 0) {
+            if (sys_outb(KBC_WRITE_CMD, KBC_ENABLE_DATA_REPORTING) != 0) {
+                printf("Failed to write to command register\n");
+                return 1;
+            }
+        }
+
+        else {
+            tickdelay(micros_to_ticks(DELAY_US));
+            continue;
+        }
+
+        if (status_get_and_check(&status) != 0) {
+            return 1;
+        }
+
+        if (status & KBC_OBF) {
+            if (util_sys_inb(KBC_BUFFER, &acknowledge) != 0) {
+                printf("Failed to get output from buffer\n");
+                return 1;
+            }
+
+            if (acknowledge == KBC_ACKNOWLEDGE_SUCCESS) {
+                break;
+            }
+
+            else if (acknowledge == KBC_ACKNOWLEDGE_FAILURE ||
+                     acknowledge == KBC_ACKNOWLEDGE_ERROR) {
+                tickdelay(micros_to_ticks(DELAY_US));
+                continue;
+            }
+
+            else { // Received code from other interaction or unexpected
+                   // behaviour
+                tickdelay(micros_to_ticks(DELAY_US));
+                continue;
+            }
+        }
+    }
+
+    if (tries == MAX_TRIES) {
+        printf("Data reporting enabling timed out\n");
+        return 1;
+    }
+
+    return 0;
+}
+
+int(mouse_disable_data_reporting)() {
+    uint8_t status;
+
+    uint8_t acknowledge;
+
+    int tries = 0;
+
+    while (tries++ < MAX_TRIES) {
+        if (status_get_and_check(&status) != 0){
+            return 1;
+        }
+
+        if ((status & KBC_IBF) == 0) {
+            if (sys_outb(KBC_CMD_REG, KBC_WRITE_TO_AUX) != 0) {
+                printf("Failed to get command register\n");
+                return 1;
+            }
+        }
+
+        else {
+            tickdelay(micros_to_ticks(DELAY_US));
+            continue;
+        }
+
+        if (status_get_and_check(&status) != 0) {
+            return 1;
+        }
+
+        if ((status & KBC_IBF) == 0) {
+            if (sys_outb(KBC_WRITE_CMD, KBC_DISABLE_DATA_REPORTING) != 0) {
+                printf("Failed to write to command register\n");
+                return 1;
+            }
+        }
+
+        else {
+            tickdelay(micros_to_ticks(DELAY_US));
+            continue;
+        }
+
+        if (status_get_and_check(&status) != 0) {
+            return 1;
+        }
+
+        if (status & KBC_OBF) {
+            if (util_sys_inb(KBC_BUFFER, &acknowledge) != 0){
+                printf("Failed to get output from buffer\n");
+                return  1;
+            }
+
+            if (acknowledge == KBC_ACKNOWLEDGE_SUCCESS) {
+                break;
+            }
+
+            else if (acknowledge == KBC_ACKNOWLEDGE_FAILURE ||
+                     acknowledge == KBC_ACKNOWLEDGE_ERROR) {
+                tickdelay(micros_to_ticks(DELAY_US));
+                continue;
+            }
+
+            else { // Received code from other interaction or unexpected behaviour
+                tickdelay(micros_to_ticks(DELAY_US));
+                continue;
+            }
+        }
+    }
+
+    if (tries == MAX_TRIES){
+        printf("Data reporting disabling timed out\n");
+        return 1;
+    }
+
+    return 0;
+}
 
 void(mouse_ih)(){
     uint8_t status;
@@ -64,8 +227,6 @@ void(mouse_ih)(){
         valid_data = true;
     }
 }
-
-
 
 void parse_mouse_packet(uint8_t raw_bytes[3], struct packet *pp) {
     pp->bytes[0] = raw_bytes[0];
