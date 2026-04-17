@@ -27,9 +27,23 @@
 #define KBC_DISABLE_INTERFACE_KBD BIT(4)
 #define KBC_DISABLE_INTERFACE_MOUSE BIT(5)
 
+#define MOUSE_LB BIT(0)
+#define MOUSE_RB BIT(1)
+#define MOUSE_MB BIT(2)
+#define MOUSE_SYNC_BIT BIT(3)
+#define MOUSE_X_SIGN BIT(4)
+#define MOUSE_Y_SIGN BIT(5)
+#define MOUSE_X_OVF BIT(6)
+#define MOUSE_Y_OVF BIT(7)
+
+uint8_t(get_mouse_packet)();
+bool(is_valid_data)();
+
 int(mouse_subscribe_int)(uint8_t *bit_no);
 int(mouse_unsubscribe_int)();
 
 void(mouse_ih)();
+
+void(parse_mouse_packet)(uint8_t raw_bytes[3], struct packet *pp);
 
 #endif /* _MOUSE_H_ */
