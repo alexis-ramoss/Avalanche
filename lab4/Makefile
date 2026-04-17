@@ -12,6 +12,8 @@ CFLAGS += -I../lab2
 
 # list of library dependencies
 DPADD += ${LIBLCF} ${LIB_NAME}
+DPADD += ../lab3/liblab3.a
+DPADD += ../lab2/libtimer.a
 LDADD += -llcf -L.
 LDADD += -L../lab3 -llab3
 LDADD += -L../lab2 -ltimer
