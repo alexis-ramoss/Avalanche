@@ -26,7 +26,7 @@
 
 #define DELAY_US 20000
 
-#define MOUSE_ST_IBF 0x60
+#define MOUSE_ST_IBF BIT(1)
 
 int get_mouse_status();
 
@@ -41,6 +41,10 @@ int mouse_disable_data_reporting();
 int mouse_issue_cmd(uint8_t cmd);
 
 int mouse_read_cmd_response();
+
+int mouse_write_cmd_arg(uint8_t arg);
+
+int my_mouse_enable_data_reporting();
 
 #endif
 

@@ -17,7 +17,7 @@ int get_mouse_status() {
     return status;
 }
 
-int kbc_subscribe_int(uint8_t *bit_no) {
+int mouse_subscribe_int(uint8_t *bit_no) {
 
   *bit_no = hook_id = 6;
 
@@ -28,7 +28,7 @@ int kbc_subscribe_int(uint8_t *bit_no) {
   return 0;
 }
 
-int kbc_unsubscribe_int() {
+int mouse_unsubscribe_int() {
 
   int r;
 
@@ -57,11 +57,24 @@ void (mouse_ih)(){
 int mouse_disable_data_reporting() {
     if(mouse_issue_cmd(MOUSE_CMD)) return 1;
 
-    if(sys_outb(MOUSE_IN_BUF, MOUSE_DIS_REP)) return 1;
+    if(mouse_write_cmd_arg(MOUSE_DIS_REP)) return 1;
 
     int r;
 
-    if((r = mouse_read_cmd_response) == -1) return 1;
+    if((r = mouse_read_cmd_response()) == -1) return 1;
+
+    if((r & 0xFF) == MOUSE_CMD_SUCCESS) return 0;
+    return 1;
+}
+
+int my_mouse_enable_data_reporting() {
+    if(mouse_issue_cmd(MOUSE_CMD)) return 1;
+
+    if(mouse_write_cmd_arg(MOUSE_EN_REP)) return 1;
+
+    int r;
+
+    if((r = mouse_read_cmd_response()) == -1) return 1;
 
     if((r & 0xFF) == MOUSE_CMD_SUCCESS) return 0;
     return 1;
@@ -102,3 +115,21 @@ int mouse_read_cmd_response() {
     }
     return -1;
 }
+
+int mouse_write_cmd_arg(uint8_t arg) {
+    int counter = 0;
+    uint32_t stat;
+
+    while ( counter++ < 20 ) {
+        sys_inb(MOUSE_ST_REG, &stat);
+
+        if( (stat & MOUSE_ST_IBF) == 0 ) {
+            sys_outb(MOUSE_IN_BUF, arg);
+            return 0;
+        }
+        tickdelay(micros_to_ticks(DELAY_US));
+    }
+
+    return 1;
+}
+
