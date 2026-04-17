@@ -139,6 +139,25 @@ static int mouse_disable_data_reporting_local(void) {
   return mouse_send_command(MOUSE_DISABLE_DATA_REPORTING);
 }
 
+static int mouse_cleanup(bool mouse_subscribed, bool timer_subscribed,
+                         bool data_reporting_enabled) {
+  int ret = 0;
+
+  if (data_reporting_enabled && mouse_disable_data_reporting_local() != 0) {
+    ret = 1;
+  }
+
+  if (mouse_subscribed && mouse_unsubscribe_int() != 0) {
+    ret = 1;
+  }
+
+  if (timer_subscribed && timer_unsubscribe_int() != 0) {
+    ret = 1;
+  }
+
+  return ret;
+}
+
 static int mouse_get_byte(uint8_t *byte, bool *error) {
   if (byte == NULL || error == NULL) {
     return 1;
@@ -258,8 +277,7 @@ int (mouse_test_packet_impl)(uint32_t cnt) {
   }
 
   if (mouse_enable_data_reporting_local() != 0) {
-    mouse_unsubscribe_int();
-    return 1;
+    return mouse_cleanup(true, false, false);
   }
 
   enabled = true;
@@ -302,15 +320,7 @@ int (mouse_test_packet_impl)(uint32_t cnt) {
     }
   }
 
-  if (enabled && mouse_disable_data_reporting_local() != 0) {
-    ret = 1;
-  }
-
-  if (mouse_unsubscribe_int() != 0) {
-    ret = 1;
-  }
-
-  return ret;
+  return mouse_cleanup(true, false, enabled) | ret;
 }
 
 int (mouse_test_async_impl)(uint8_t idle_time) {
@@ -331,14 +341,11 @@ int (mouse_test_async_impl)(uint8_t idle_time) {
   }
 
   if (mouse_subscribe_int(&mouse_bit_no) != 0) {
-    timer_unsubscribe_int();
-    return 1;
+    return mouse_cleanup(false, true, false);
   }
 
   if (mouse_enable_data_reporting_local() != 0) {
-    mouse_unsubscribe_int();
-    timer_unsubscribe_int();
-    return 1;
+    return mouse_cleanup(true, true, false);
   }
 
   mouse_enabled = true;
@@ -392,17 +399,5 @@ int (mouse_test_async_impl)(uint8_t idle_time) {
     }
   }
 
-  if (mouse_enabled && mouse_disable_data_reporting_local() != 0) {
-    ret = 1;
-  }
-
-  if (mouse_unsubscribe_int() != 0) {
-    ret = 1;
-  }
-
-  if (timer_unsubscribe_int() != 0) {
-    ret = 1;
-  }
-
-  return ret;
+  return mouse_cleanup(true, true, mouse_enabled) | ret;
 }
