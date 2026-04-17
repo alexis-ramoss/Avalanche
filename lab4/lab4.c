@@ -1,7 +1,7 @@
 // IMPORTANT: you must include the following line in all your C files
 #include <lcom/lcf.h>
 
-#include <lcom/mouse.h>
+#include <lcom/lab4.h>
 
 #include <stdbool.h>
 #include <stdint.h>
