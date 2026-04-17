@@ -10,6 +10,12 @@
 #include <stdbool.h>
 #include <string.h>
 
+int (timer_subscribe_int)(uint8_t *bit_no);
+int (timer_unsubscribe_int)();
+void (timer_int_handler)();
+
+extern volatile uint32_t timer_interrupts;
+
 #define MOUSE_IRQ 12
 #define MOUSE_WRITE_CMD 0xD4
 #define MOUSE_ACK 0xFA
@@ -308,6 +314,95 @@ int (mouse_test_packet_impl)(uint32_t cnt) {
 }
 
 int (mouse_test_async_impl)(uint8_t idle_time) {
-  (void)idle_time;
-  return 1;
+  uint8_t mouse_bit_no = 0;
+  uint8_t timer_bit_no = 0;
+  uint8_t packet_size = 0;
+  uint8_t idle_seconds = 0;
+  struct packet packet;
+  int ret = 0;
+  bool mouse_enabled = false;
+
+  memset(&packet, 0, sizeof(packet));
+  mouse_reset_state();
+  timer_interrupts = 0;
+
+  if (timer_subscribe_int(&timer_bit_no) != 0) {
+    return 1;
+  }
+
+  if (mouse_subscribe_int(&mouse_bit_no) != 0) {
+    timer_unsubscribe_int();
+    return 1;
+  }
+
+  if (mouse_enable_data_reporting_local() != 0) {
+    mouse_unsubscribe_int();
+    timer_unsubscribe_int();
+    return 1;
+  }
+
+  mouse_enabled = true;
+
+  const uint32_t mouse_irq_set = BIT(mouse_bit_no);
+  const uint32_t timer_irq_set = BIT(timer_bit_no);
+
+  while (idle_seconds < idle_time) {
+    int ipc_status = 0;
+    int r = 0;
+    message msg;
+
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+      continue;
+    }
+
+    if (!is_ipc_notify(ipc_status)) {
+      continue;
+    }
+
+    if (_ENDPOINT_P(msg.m_source) != HARDWARE) {
+      continue;
+    }
+
+    if (msg.m_notify.interrupts & timer_irq_set) {
+      timer_int_handler();
+      if (timer_interrupts % sys_hz() == 0) {
+        idle_seconds++;
+      }
+    }
+
+    if (msg.m_notify.interrupts & mouse_irq_set) {
+      mouse_ih();
+
+      uint8_t byte = 0;
+      bool error = false;
+      if (mouse_get_byte(&byte, &error) != 0) {
+        continue;
+      }
+
+      if (error) {
+        packet_size = 0;
+        continue;
+      }
+
+      if (mouse_consume_packet_byte(byte, &packet, &packet_size)) {
+        mouse_print_packet(&packet);
+        idle_seconds = 0;
+        timer_interrupts = 0;
+      }
+    }
+  }
+
+  if (mouse_enabled && mouse_disable_data_reporting_local() != 0) {
+    ret = 1;
+  }
+
+  if (mouse_unsubscribe_int() != 0) {
+    ret = 1;
+  }
+
+  if (timer_unsubscribe_int() != 0) {
+    ret = 1;
+  }
+
+  return ret;
 }
