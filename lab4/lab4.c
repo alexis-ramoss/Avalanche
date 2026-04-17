@@ -31,6 +31,75 @@ int main(int argc, char *argv[]) {
 }
 
 int(mouse_test_packet)(uint32_t cnt) {
+    uint8_t bit_no;
+
+    int ipc_status;
+    message msg;
+    int r;
+
+    uint8_t data;
+    uint8_t mouse_packet[3];
+    int curr_byte = 0;
+    struct packet pp;
+
+    if (mouse_enable_data_reporting != 0) {
+        printf("error enabling mouse data reporting\n");
+        return 1;
+    }
+
+    if (mouse_subscribe_int(&bit_no) != 0) {
+        printf("error subscribing to mouse interrupts\n");
+        return 1;
+    }
+
+    while (cnt > 0) {
+        /* Get a request message. */
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+            printf("driver_receive failed with: %d", r);
+            continue;
+        }
+        if (is_ipc_notify(ipc_status)) { /* received notification */
+            switch (_ENDPOINT_P(msg.m_source)) {
+            case HARDWARE: /* hardware interrupt notification */
+                if (msg.m_notify.interrupts & BIT(bit_no)) { /* subscribed interrupt */
+                    /* process it */
+                    mouse_ih();
+
+                    data = get_mouse_packet();
+                    
+                    if (is_valid_data()){
+                        if (curr_byte == 0 && !(data & BIT(3))) { // Synchronize byte number
+                            continue;
+                        }
+
+                        mouse_packet[curr_byte] = data;
+
+                        curr_byte++;
+                        curr_byte %= 3;
+
+                        if (curr_byte == 0){
+                            parse_mouse_packet(mouse_packet, &pp);
+
+                            mouse_print_packet(&pp);
+
+                            cnt--;
+                        }
+                    }
+                }
+                break;
+            default:
+                break; /* no other notifications expected: do nothing */
+            }
+        } else { /* received a standard message, not a notification */
+                 /* no standard messages expected: do nothing */
+        }
+    }
+
+    if (mouse_unsubscribe_int() != 0) {
+        printf("error unsubscribing from mouse interrupts\n");
+        return 1;
+    }
+
     return 1;
 }
 
