@@ -1,8 +1,8 @@
 # name of the program (Minix service)
-PROG=lab3 
+PROG=lab4 
 
 # source code files to be compiled
-SRCS = lab3.c kbd.c ../lab2/timer.c utils.c
+SRCS = lab4.c mouse.c utils.c
 
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
