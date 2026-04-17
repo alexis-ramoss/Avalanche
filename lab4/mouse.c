@@ -65,3 +65,29 @@ void(mouse_ih)(){
     }
 }
 
+
+
+void parse_mouse_packet(uint8_t raw_bytes[3], struct packet *pp) {
+    pp->bytes[0] = raw_bytes[0];
+    pp->bytes[1] = raw_bytes[1];
+    pp->bytes[2] = raw_bytes[2];
+
+    pp->lb = raw_bytes[0] & MOUSE_LB;
+    pp->rb = raw_bytes[0] & MOUSE_RB;
+    pp->mb = raw_bytes[0] & MOUSE_MB;
+
+    pp->x_ov = raw_bytes[0] & MOUSE_X_OVF;
+    pp->y_ov = raw_bytes[0] & MOUSE_Y_OVF;
+
+    if (raw_bytes[0] & MOUSE_X_SIGN) {
+        pp->delta_x = raw_bytes[1] | 0xFF00;
+    } else {
+        pp->delta_x = raw_bytes[1];
+    }
+
+    if (raw_bytes[0] & MOUSE_Y_SIGN) {
+        pp->delta_y = raw_bytes[2] | 0xFF00;
+    } else {
+        pp->delta_y = raw_bytes[2];
+    }
+}
