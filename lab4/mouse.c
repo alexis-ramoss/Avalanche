@@ -72,9 +72,6 @@ static int mouse_read_output(uint8_t *byte, bool *error) {
       }
 
       *error = (status & (KBC_ST_PARITY | KBC_ST_TIMEOUT)) != 0;
-      if ((status & KBC_ST_AUX) == 0) {
-        *error = true;
-      }
 
       return 0;
     }
@@ -257,8 +254,10 @@ void (mouse_ih)(void) {
   }
 
   mouse_error = (status & (KBC_ST_PARITY | KBC_ST_TIMEOUT)) != 0;
-  mouse_last_byte = byte;
-  mouse_has_byte = true;
+  if ((status & KBC_ST_AUX) != 0) {
+    mouse_last_byte = byte;
+    mouse_has_byte = true;
+  }
 }
 
 int (mouse_test_packet_impl)(uint32_t cnt) {
