@@ -210,9 +210,14 @@ int (mouse_test_async)(uint8_t idle_time) {
 
   if(mouse_unsubscribe_int()) {
     mouse_disable_data_reporting();
+    timer_unsubscribe_int();
     return 1;
   }
 
+  if(timer_unsubscribe_int()) {
+    mouse_disable_data_reporting();
+    return 1;
+  }
 
   if(mouse_disable_data_reporting()) return 1;
 
