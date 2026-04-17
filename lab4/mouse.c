@@ -214,6 +214,37 @@ static bool mouse_consume_packet_byte(uint8_t byte, struct packet *pp,
   return true;
 }
 
+static bool mouse_process_packet_interrupt(struct packet *packet,
+                                           uint8_t *packet_size,
+                                           bool reset_idle,
+                                           uint8_t *idle_seconds) {
+  mouse_ih();
+
+  uint8_t byte = 0;
+  bool error = false;
+  if (mouse_get_byte(&byte, &error) != 0) {
+    return false;
+  }
+
+  if (error) {
+    *packet_size = 0;
+    return false;
+  }
+
+  if (!mouse_consume_packet_byte(byte, packet, packet_size)) {
+    return false;
+  }
+
+  mouse_print_packet(packet);
+
+  if (reset_idle && idle_seconds != NULL) {
+    *idle_seconds = 0;
+    timer_interrupts = 0;
+  }
+
+  return true;
+}
+
 int (mouse_subscribe_int)(uint8_t *bit_no) {
   if (bit_no == NULL) {
     return 1;
@@ -299,21 +330,8 @@ int (mouse_test_packet_impl)(uint32_t cnt) {
     }
 
     if (msg.m_notify.interrupts & BIT(bit_no)) {
-      mouse_ih();
-
-      uint8_t byte = 0;
-      bool error = false;
-      if (mouse_get_byte(&byte, &error) != 0) {
-        continue;
-      }
-
-      if (error) {
-        packet_size = 0;
-        continue;
-      }
-
-      if (mouse_consume_packet_byte(byte, &packet, &packet_size)) {
-        mouse_print_packet(&packet);
+      if (mouse_process_packet_interrupt(&packet, &packet_size, false,
+                                         NULL)) {
         packets_read++;
       }
     }
@@ -377,23 +395,9 @@ int (mouse_test_async_impl)(uint8_t idle_time) {
     }
 
     if (msg.m_notify.interrupts & mouse_irq_set) {
-      mouse_ih();
-
-      uint8_t byte = 0;
-      bool error = false;
-      if (mouse_get_byte(&byte, &error) != 0) {
+      if (mouse_process_packet_interrupt(&packet, &packet_size, true,
+                                         &idle_seconds)) {
         continue;
-      }
-
-      if (error) {
-        packet_size = 0;
-        continue;
-      }
-
-      if (mouse_consume_packet_byte(byte, &packet, &packet_size)) {
-        mouse_print_packet(&packet);
-        idle_seconds = 0;
-        timer_interrupts = 0;
       }
     }
   }
