@@ -42,7 +42,7 @@ int(mouse_test_packet)(uint32_t cnt) {
     int curr_byte = 0;
     struct packet pp;
 
-    if (mouse_enable_data_reporting() != 0) {
+    if (mouse_enable_data_reporting_mine() != 0) {
         printf("error enabling mouse data reporting\n");
         return 1;
     }
@@ -97,6 +97,11 @@ int(mouse_test_packet)(uint32_t cnt) {
 
     if (mouse_unsubscribe_int() != 0) {
         printf("error unsubscribing from mouse interrupts\n");
+        return 1;
+    }
+
+    if (mouse_disable_data_reporting() != 0){
+        printf("error disabling data reporting\n");
         return 1;
     }
 
