@@ -1,11 +1,12 @@
 #include <lcom/lcf.h>
 
 #include "kbd.h"
+#include "timer.h"
+#include "utils.h"
 
 #include <stdint.h>
 
 int hook_id_kbd = 3; // For notification on bit 3
-int hook_id_kbd_orig = 3;
 
 uint8_t scancode[2];
 int scancode_curr_pos = 0;
@@ -18,7 +19,7 @@ uint8_t get_scancode() { return scancode[scancode_size - 1]; }
 
 int(kbd_subscribe_int)(uint8_t *bit_no) {
     int code;
-    *bit_no = hook_id_kbd_orig;
+    *bit_no = hook_id_kbd;
 
     if ((code = sys_irqsetpolicy(KBD_IRQ, IRQ_REENABLE | IRQ_EXCLUSIVE,
                                  &hook_id_kbd)) != 0)

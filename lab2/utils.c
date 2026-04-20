@@ -20,7 +20,8 @@ int(util_sys_inb)(int port, uint8_t *value)
 {
     uint32_t buffer;
 
-    if (sys_inb(port, &buffer)) return 1;
+    if (sys_inb(port, &buffer))
+        return 1;
 
     *value = buffer;
 

@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "mouse.h"
+#include "utils.h"
 
 int mouse_hook_id = 4;
 int mouse_hook_id_orig = 4;
@@ -227,9 +228,6 @@ void(mouse_ih)(){
         valid_data = true;
     }
 }
-
-#include <lcom/lcf.h>
-// Include your header file here
 
 void parse_mouse_packet(uint8_t raw_bytes[3], struct packet *pp) {
     pp->bytes[0] = raw_bytes[0];
