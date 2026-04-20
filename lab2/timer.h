@@ -4,7 +4,9 @@
 #include <lcom/lcf.h>
 #include <lcom/timer.h>
 
-int(get_int_count)();
+int(get_int_counter)();
+
+int(set_int_counter)(int value);
 
 int(timer_set_frequency)(uint8_t timer, uint32_t freq);
 

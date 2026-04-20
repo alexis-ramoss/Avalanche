@@ -65,7 +65,7 @@ int(timer_test_int)(uint8_t time)
         return 1;
     }
 
-    while (get_int_count() < (time*60))
+    while (get_int_counter() < (time*60))
     {
         /* Get a request message. */
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0)
@@ -83,7 +83,7 @@ int(timer_test_int)(uint8_t time)
                      /* process it */
                     timer_int_handler();
                     
-                    if ((get_int_count() % 60) == 0) timer_print_elapsed_time();
+                    if ((get_int_counter() % 60) == 0) timer_print_elapsed_time();
                 }
                 break;
             default:

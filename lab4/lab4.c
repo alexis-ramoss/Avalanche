@@ -122,8 +122,6 @@ int(mouse_test_async)(uint8_t idle_time) {
     int curr_byte = 0;
     struct packet pp;
 
-    extern int int_counter;
-
     uint8_t curr_idle_time = 0;
 
     if (mouse_enable_data_reporting_mine() != 0) {
@@ -175,7 +173,7 @@ int(mouse_test_async)(uint8_t idle_time) {
                             mouse_print_packet(&pp);
 
                             curr_idle_time = 0;
-                            int_counter = 0;
+                            set_int_counter(0);
                         }
                     }
                 }
@@ -185,7 +183,7 @@ int(mouse_test_async)(uint8_t idle_time) {
                     /* process it */
                     timer_int_handler();
 
-                    if (int_counter % 60 == 0) {
+                    if (get_int_counter() % 60 == 0) {
                         curr_idle_time++;
                     }
                 }
