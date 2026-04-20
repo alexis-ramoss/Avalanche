@@ -1,5 +1,7 @@
 .vscode/
 
+.minix-src/
+
 *.o
 *.gdbinit
 output.txt
