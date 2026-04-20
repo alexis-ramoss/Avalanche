@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "mouse.h"
+#include "utils.h"
 
 int mouse_hook_id = 4;
 int mouse_hook_id_orig = 4;

@@ -5,6 +5,7 @@
 #include <stdio.h>
 
 #include "mouse.h"
+#include "timer.h"
 
 int main(int argc, char *argv[]) {
     // sets the language of LCF messages (can be either EN-US or PT-PT)
