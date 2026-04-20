@@ -2,6 +2,7 @@
 #include <lcom/lcf.h>
 
 #include "kbd.h"
+#include "timer.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -127,7 +128,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
 
     int time_limit = n * 60;
 
-    while (!esc_pressed && int_counter < time_limit) {
+    while (!esc_pressed && get_int_count() < time_limit) {
 
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
             printf("driver_receive failed with: %d", r);

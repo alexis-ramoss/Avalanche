@@ -1,6 +1,8 @@
 #include <lcom/lcf.h>
 
 #include "kbd.h"
+#include "timer.h"
+#include "utils.h"
 
 #include <stdint.h>
 
