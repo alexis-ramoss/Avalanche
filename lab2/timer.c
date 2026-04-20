@@ -8,6 +8,8 @@
 int int_counter = 0;
 int timer_hook_id = 10;
 
+int(get_int_count)() { return int_counter; }
+
 int(timer_set_frequency)(uint8_t timer, uint32_t freq) {
     /* To be implemented by the students */
     printf("%s is not yet implemented!\n", __func__);
