@@ -1,5 +1,6 @@
 .vscode/
 
+*.a
 *.o
 *.gdbinit
 output.txt

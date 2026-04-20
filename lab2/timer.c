@@ -5,6 +5,8 @@
 
 #include "i8254.h"
 
+#include "utils.h"
+
 int int_counter = 0;
 int timer_hook_id = 10;
 

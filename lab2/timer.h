@@ -1,3 +1,6 @@
+#ifndef _TIMER_H_
+#define _TIMER_H_
+
 #include <lcom/lcf.h>
 #include <lcom/timer.h>
 
@@ -15,3 +18,5 @@ int(timer_get_conf)(uint8_t timer, uint8_t *st);
 
 int(timer_display_conf)(uint8_t timer, uint8_t config,
                         enum timer_status_field field);
+
+#endif /* _TIMER_H_ */

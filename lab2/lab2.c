@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "timer.h"
+
 int main(int argc, char *argv[])
 {
     // sets the language of LCF messages (can be either EN-US or PT-PT)
@@ -56,8 +58,6 @@ int(timer_test_int)(uint8_t time)
     message msg;
     int r;
 
-    extern int int_counter;
-
     uint8_t bit_no;
 
     if ((r = timer_subscribe_int(&bit_no)) != 0){
@@ -65,7 +65,7 @@ int(timer_test_int)(uint8_t time)
         return 1;
     }
 
-    while (int_counter < (time*60))
+    while (get_int_count() < (time*60))
     {
         /* Get a request message. */
         if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0)
@@ -83,7 +83,7 @@ int(timer_test_int)(uint8_t time)
                      /* process it */
                     timer_int_handler();
                     
-                    if ((int_counter % 60) == 0) timer_print_elapsed_time();
+                    if ((get_int_count() % 60) == 0) timer_print_elapsed_time();
                 }
                 break;
             default:
