@@ -1,5 +1,13 @@
+#include <lcom/lcf.h>
+
 #include <stdlib.h>
 #include "video.h"
+
+static char *video_mem;          /* Virtual address to which VRAM is mapped */
+
+/* Other variables that might be used */
+static vbe_mode_info_t vmi;      /* VBE mode info */
+static unsigned bytes_per_pixel; /* Number of VRAM bytes per pixel */
 
 int video_set_vbe_mode(uint16_t mode) {
 
@@ -20,4 +28,35 @@ int video_set_vbe_mode(uint16_t mode) {
     }
 
     return 0;
+}
+
+int video_access_vram(uint16_t mode) {
+    int r;
+    struct minix_mem_range mr;
+    unsigned int vram_base;          /* VRAM's physical addresss */
+    unsigned int vram_size;          /* VRAM's size, but you can use the frame-buffer size */
+
+    int fail_count = 0;
+    // retry a few times until it returns 0
+    while(vbe_get_mode_info(mode, &vmi)) {
+        if(fail_count++ > 2) return 1;
+    }
+
+    bytes_per_pixel = vmi.BitsPerPixel / 8;
+
+
+    vram_base = vmi.PhysBasePtr;
+
+    /* Grant memory mapping permissions */
+    mr.mr_base = (phys_bytes) vram_base;
+    mr.mr_limit = mr.mr_base + vram_size;  
+
+    if( OK != (r = sys_privctl(SELF, SYS_PRIV_ADD_MEM, &mr)))
+       panic("sys_privctl (ADD_MEM) failed: %d\n", r);
+
+    /* Map memory */
+    video_mem = vm_map_phys(SELF, (void *)mr.mr_base, vram_size);
+
+    if(video_mem == MAP_FAILED)
+       panic("couldn't map video memory");
 }

@@ -5,6 +5,8 @@
 
 int video_set_vbe_mode(uint16_t mode);
 
+int video_access_vram(uint16_t mode);
+
 #endif
 
 
