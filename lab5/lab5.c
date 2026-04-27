@@ -52,15 +52,11 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y,
                           uint16_t width, uint16_t height, uint32_t color) {
 
 
-    if(video_access_vram(mode)) return 1;
+    if(vg_init(mode) == NULL) return 1;
 
-    if(video_set_vbe_mode(mode)) return 1;
-
-    for(int i = 0; i < height; i++) {
-        if(vg_draw_hline(x, y + i, width, color)) {
-            vg_exit();
-            return 1;
-        }
+    if(vg_draw_rectangle(x, y, width, height, color)) {
+        vg_exit();
+        return 1;
     }
 
     uint8_t bit_no;
@@ -69,7 +65,7 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y,
 
     int ipc_status, r;
     message msg;
-    
+
     bool is_esc_not_read = true;
 
     while( is_esc_not_read ) { /* You may want to use a different condition */

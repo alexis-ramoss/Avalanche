@@ -12,6 +12,15 @@ static unsigned bytes_per_pixel; /* Number of VRAM bytes per pixel */
 static uint16_t x_res;
 static uint16_t y_res;
 
+
+void *(vg_init)(uint16_t mode) {
+    if(video_set_vbe_mode(mode)) return NULL;
+
+    if(video_access_vram(mode)) return NULL;
+
+    return (void *)video_mem;
+}
+
 int video_set_vbe_mode(uint16_t mode) {
 
     reg86_t reg;
@@ -90,7 +99,7 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
             *ptr = color & 0xFF;
         break;
         case 2:
-            *((uint16_t *)ptr) = color & 0xFFFF;
+            *((uint16_t *)ptr) = color & 0x7FFF;
         break;
         case 3:
             *((uint16_t *)ptr) = color & 0xFFFF;
@@ -102,3 +111,12 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
     }
     return 0;
 }
+
+
+int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color) {
+    for(int i = 0; i < height; i++) {
+        if(vg_draw_hline(x, y + i, width, color)) return 1;
+    }
+    return 0;
+}
+
