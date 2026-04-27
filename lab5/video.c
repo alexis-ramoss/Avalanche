@@ -14,9 +14,10 @@ static uint16_t y_res;
 
 
 void *(vg_init)(uint16_t mode) {
-    if(video_set_vbe_mode(mode)) return NULL;
 
     if(video_access_vram(mode)) return NULL;
+
+    if(video_set_vbe_mode(mode)) return NULL;
 
     return (void *)video_mem;
 }
@@ -94,21 +95,8 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
     // calculate position
     char *ptr = video_mem + (x + y * x_res) * bytes_per_pixel;
 
-    switch(bytes_per_pixel) {
-        case 1:
-            *ptr = color & 0xFF;
-        break;
-        case 2:
-            *((uint16_t *)ptr) = color & 0x7FFF;
-        break;
-        case 3:
-            *((uint16_t *)ptr) = color & 0xFFFF;
-            *(ptr + 2) = (color >> 16) & 0xFF;
-        break;
-        case 4:
-            *((uint32_t *) ptr) = color;
-        break;
-    }
+    memcpy(ptr, &color, bytes_per_pixel);
+    
     return 0;
 }
 
