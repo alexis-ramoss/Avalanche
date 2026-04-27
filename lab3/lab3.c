@@ -58,7 +58,7 @@ int(kbd_test_scan)() {
                 if (msg.m_notify.interrupts & BIT(bit_no)) { /* subscribed interrupt */
                     kbc_ih();
 
-                    if(get_status()) 
+                    if(get_kbc_status()) 
                       break;
                     
                     uint8_t byte = get_scancode_byte();
@@ -181,7 +181,7 @@ int(kbd_test_timed_scan)(uint8_t n) {
                     set_int_counter(0);
                     kbc_ih();
 
-                    if(get_status()) 
+                    if(get_kbc_status()) 
                       break;
                     
                     uint8_t byte = get_scancode_byte();

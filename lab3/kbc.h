@@ -30,7 +30,7 @@ int kbc_issue_cmd(uint8_t cmd);
 
 int kbc_unsubscribe_int();
 
-int get_status();
+int get_kbc_status();
 
 uint8_t get_scancode_byte();
 

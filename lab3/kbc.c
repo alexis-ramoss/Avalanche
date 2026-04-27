@@ -11,7 +11,7 @@ static int hook_id;
 int call_counter;
 #endif
 
-int get_status() {
+int get_kbc_status() {
     return status;
 }
 
