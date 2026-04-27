@@ -3,6 +3,7 @@
 .minix-src/
 
 *.o
+*.a
 *.gdbinit
 output.txt
 trace.txt
