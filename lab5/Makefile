@@ -7,6 +7,10 @@ SRCS = video.c lab5.c
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
 CFLAGS += -pedantic
+CFLAGS += -I../lab3       # Specify directories to the compiler to search for header files
+                          # This is not needed if you included them in the `libtimers.a` archive
+LDADD += -llcf -L../lab3  # Tell the compiler to look in the lab2 directory for libraries
+LDADD += -lkbc
 
 DPADD += ${LIBLCF} ${LIB_NAME}              
 LDADD += -llcf -L.                         

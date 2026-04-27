@@ -9,6 +9,9 @@ static char *video_mem;          /* Virtual address to which VRAM is mapped */
 static vbe_mode_info_t vmi;      /* VBE mode info */
 static unsigned bytes_per_pixel; /* Number of VRAM bytes per pixel */
 
+static uint16_t x_res;
+static uint16_t y_res;
+
 int video_set_vbe_mode(uint16_t mode) {
 
     reg86_t reg;
@@ -46,6 +49,9 @@ int video_access_vram(uint16_t mode) {
 
 
     vram_base = vmi.PhysBasePtr;
+    x_res = vmi.XResolution;
+    y_res = vmi.YResolution;
+    vram_size = x_res * y_res * bytes_per_pixel;
 
     /* Grant memory mapping permissions */
     mr.mr_base = (phys_bytes) vram_base;
@@ -59,4 +65,40 @@ int video_access_vram(uint16_t mode) {
 
     if(video_mem == MAP_FAILED)
        panic("couldn't map video memory");
+    
+    return 0;
+}
+
+int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color) {
+
+    for(int i = 0; i < len; i++) {
+        if(vg_draw_pixel(x + i, y, color)) return 1;
+    }
+
+    return 0;
+}
+
+int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
+    if(video_mem == NULL) {
+        return 1;
+    }
+    // calculate position
+    char *ptr = video_mem + (x + y * x_res) * bytes_per_pixel;
+
+    switch(bytes_per_pixel) {
+        case 1:
+            *ptr = color & 0xFF;
+        break;
+        case 2:
+            *((uint16_t *)ptr) = color & 0xFFFF;
+        break;
+        case 3:
+            *((uint16_t *)ptr) = color & 0xFFFF;
+            *(ptr + 2) = (color >> 16) & 0xFF;
+        break;
+        case 4:
+            *((uint32_t *) ptr) = color;
+        break;
+    }
+    return 0;
 }
