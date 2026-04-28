@@ -2,6 +2,7 @@
 
 #include <stdlib.h>
 #include "video.h"
+#include <string.h>
 
 static char *video_mem;          /* Virtual address to which VRAM is mapped */
 
@@ -89,7 +90,7 @@ int (vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color) {
 }
 
 int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
-    if(video_mem == NULL) {
+    if(video_mem == NULL || x >= x_res || y >= y_res) {
         return 1;
     }
     // calculate position
@@ -104,6 +105,25 @@ int (vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color) {
 int (vg_draw_rectangle)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint32_t color) {
     for(int i = 0; i < height; i++) {
         if(vg_draw_hline(x, y + i, width, color)) return 1;
+    }
+    return 0;
+}
+
+int vg_draw_xpm(xpm_map_t xmap, uint16_t x, uint16_t y) {
+
+    xpm_image_t img;
+
+    if(xpm_load(xmap, bytes_per_pixel == 1 ? XPM_INDEXED : XPM_8_8_8, &img) == NULL) return 1;
+
+    uint8_t *ptr = img.bytes;
+
+    for(int i = 0; i < img.height; i++) {
+        for(int j = 0; j < img.width; j++) {
+            uint32_t color = 0;
+            memcpy(&color, ptr, bytes_per_pixel);
+            if(vg_draw_pixel(x + j, y + i, color)) return 1;
+            ptr += bytes_per_pixel;
+        }
     }
     return 0;
 }
