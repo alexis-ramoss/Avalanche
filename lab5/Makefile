@@ -6,11 +6,11 @@ SRCS = lab5.c
 
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
-CFLAGS += -pedantic -DLAB5
+CFLAGS += -pedantic -DLAB5 -I../lab3 -I../lab2
 
 # list of library dependencies
-DPADD += ${LIBLCF} ${LIB_NAME}
-LDADD += -llcf -L. -lgraphics_card
+DPADD += ${LIBLCF} ${LIB_NAME} ../lab3/libkbd.a ../lab2/libutils.a
+LDADD += -llcf -L. -L../lab3 -L../lab2 -lgraphics_card -lkbd -lutils
 
 LIB_NAME = libgraphics_card.a                       # The name filename for your library
 LIB_SRCS = graphics_card.c                          # The source files to include

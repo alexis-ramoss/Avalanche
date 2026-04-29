@@ -33,8 +33,8 @@ int(access_vram_buffer)(uint16_t mode){
 
     vram_base_addr = (unsigned int) vbe_mode_info.PhysBasePtr;
 
-    bytes_per_pixel = (mode_info.BitsPerPixel + 7) / 8;
-    vram_size = mode_info.XResolution * mode_info.YResolution * bytes_per_pixel;
+    bytes_per_pixel = (vbe_mode_info.BitsPerPixel + 7) / 8;
+    vram_size = vbe_mode_info.XResolution * vbe_mode_info.YResolution * bytes_per_pixel;
 
     /* Grant memory mapping permissions */
     mem_range.mr_base = (phys_bytes)vram_base_addr;
@@ -53,33 +53,14 @@ int(access_vram_buffer)(uint16_t mode){
 }
 
 int(vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color){
-    if (x >= mode_info.XResolution || y >= mode_info.YResolution) {
+    if (x >= vbe_mode_info.XResolution || y >= vbe_mode_info.YResolution) {
         printf("out of bounds\n");
         return 1;
     }
 
-    uint8_t *pixel_ptr = (uint8_t *)video_mem + (y * mode_info.BytesPerScanLine) + (x * bytes_per_pixel);
+    uint8_t *pixel_ptr = (uint8_t *)video_mem + (y * vbe_mode_info.BytesPerScanLine) + (x * bytes_per_pixel);
 
-    switch (mode_info.BitsPerPixel) {
-    case 32:
-        *((uint32_t *)pixel_ptr) = color;
-        break;
-    case 24:
-        pixel_ptr[0] = color & 0xFF;
-        pixel_ptr[1] = (color >> 8) & 0xFF;
-        pixel_ptr[2] = (color >> 16) & 0xFF;
-        break;
-    case 16:
-    case 15:
-        *((uint16_t *)pixel_ptr) = (uint16_t)color;
-        break;
-    case 8:
-        *pixel_ptr = (uint8_t)color;
-        break;
-    default:
-        printf("bad number of bits per pixel\n");
-        return 1;
-    }
+    memcpy(pixel_ptr, &color, bytes_per_pixel);
 
     return 0;
 }
