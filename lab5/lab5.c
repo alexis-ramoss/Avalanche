@@ -61,11 +61,9 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width,
     }
 
     for (int i = 0; i < height; i++){
-        for (int j = 0; j < width; j++){
-            if (vg_draw_pixel(x + j, y + i, color) != OK){
-                printf("drawing pixel failed\n");
-                return 1;
-            }
+        if (vg_draw_hline(x, y + i, width, color) != OK){
+            printf("drawing line failed\n");
+            return 1;
         }   
     }
 

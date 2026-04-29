@@ -64,3 +64,13 @@ int(vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color){
 
     return 0;
 }
+
+int(vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color){
+    for (int i = 0; i < len; i++){
+        if (vg_draw_pixel(x + i, y, color) != OK){
+            return 1;
+        }
+    }
+
+    return 0;
+}
