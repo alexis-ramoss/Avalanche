@@ -13,6 +13,8 @@
 
 #define VIDEO_CARD_SERV 0x10
 
+#define VBE_MODE_INDEXED 0x105
+
 int(set_video_mode)(uint16_t mode);
 
 int(access_vram_buffer)(uint16_t mode);
