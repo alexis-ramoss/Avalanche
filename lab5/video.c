@@ -56,7 +56,7 @@ int video_access_vram(uint16_t mode) {
         if(fail_count++ > 2) return 1;
     }
 
-    bytes_per_pixel = vmi.BitsPerPixel / 8;
+    bytes_per_pixel = (vmi.BitsPerPixel + 7) / 8;
 
 
     vram_base = vmi.PhysBasePtr;
