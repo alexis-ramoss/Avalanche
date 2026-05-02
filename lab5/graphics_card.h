@@ -1,0 +1,20 @@
+#ifndef _GRAPHICS_CARD_H_
+#define _GRAPHICS_CARD_H_
+
+#include <lcom/lcf.h>
+
+#define AH_VBE 0x4F
+#define AH_BIOS 0x00
+
+#define AL_SET_VBE_MODE 0x02
+#define AL_GET_VBE_MODE 0x01
+#define AL_GET_VBE_CONTROLLER 0x00
+#define AL_SET_TEXT_MODE 0x03
+
+#define VIDEO_CARD_SERV 0x10
+
+#define VBE_MODE_INDEXED 0x105
+
+int(set_video_mode)(uint16_t mode);
+
+#endif /* _GRAPHICS_CARD_H_ */
