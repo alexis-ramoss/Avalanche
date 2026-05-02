@@ -50,7 +50,74 @@ int(video_test_init)(uint16_t mode, uint8_t delay) {
 
 int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width,
                           uint16_t height, uint32_t color) {
-    return 1;
+    if (access_vram_buffer(mode) != OK){
+        printf("accessing vram buffer failed\n");
+        return 1;
+    }
+
+    if (set_video_mode(mode) != OK){
+        printf("setting to desired mode failed\n");
+        return 1;
+    }
+
+    for (int i = 0; i < height; i++){
+        if (vg_draw_hline(x, y + i, width, color) != OK){
+            printf("drawing line failed\n");
+            return 1;
+        }   
+    }
+
+    uint8_t bit_no;
+    int ipc_status;
+    message msg;
+    int r;
+    bool esc_pressed = false;
+
+    if ((r = kbd_subscribe_int(&bit_no)) != 0) {
+        printf("kbd_subscribe_int failed with: %d\n", r);
+        return 1;
+    }
+
+    while (!esc_pressed) {
+        /* Get a request message. */
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+            printf("driver_receive failed with: %d", r);
+            continue;
+        }
+        if (is_ipc_notify(ipc_status)) { /* received notification */
+            switch (_ENDPOINT_P(msg.m_source)) {
+            case HARDWARE: /* hardware interrupt notification */
+                if (msg.m_notify.interrupts &
+                    BIT(bit_no)) { /* subscribed interrupt */
+                    /* process it */
+                    kbc_ih();
+
+                    if (get_scancode_ready() &&
+                        get_scancode() == KBC_ESC_CODE) {
+                        esc_pressed = true;
+                        break;
+                    }
+                }
+                break;
+            default:
+                break; /* no other notifications expected: do nothing */
+            }
+        } else { /* received a standard message, not a notification */
+                 /* no standard messages expected: do nothing */
+        }
+    }
+
+    if ((r = kbd_unsubscribe_int()) != 0) {
+        printf("kbd_unsubscribe_int failed with: %d\n", r);
+        return 1;
+    }
+
+    if (vg_exit() != OK) {
+        printf("returning to text mode failed\n");
+        return 1;
+    }
+
+    return 0;
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
