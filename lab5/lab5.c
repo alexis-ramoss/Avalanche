@@ -121,5 +121,79 @@ int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width,
 }
 
 int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
-    return 1;
+    if (access_vram_buffer(VBE_MODE_INDEXED) != OK) {
+        printf("accessing vram buffer failed\n");
+        return 1;
+    }
+
+    if (set_video_mode(VBE_MODE_INDEXED) != OK) {
+        printf("setting to desired mode failed\n");
+        return 1;
+    }
+
+    xpm_image_t pixmap;
+
+    xpm_load(xpm, XPM_INDEXED, &pixmap);
+
+    for(int i = 0; i < pixmap.height; i++){
+        for(int j = 0; j < pixmap.width; j++){
+            uint32_t color = pixmap.bytes[i*pixmap.width + j];
+            if (vg_draw_pixel(x + j, y + i, color) != OK) {
+                printf("drawing pixel failed\n");
+                return 1;
+            }
+        }
+    }
+
+    uint8_t bit_no;
+    int ipc_status;
+    message msg;
+    int r;
+    bool esc_pressed = false;
+
+    if ((r = kbd_subscribe_int(&bit_no)) != 0) {
+        printf("kbd_subscribe_int failed with: %d\n", r);
+        return 1;
+    }
+
+    while (!esc_pressed) {
+        /* Get a request message. */
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
+            printf("driver_receive failed with: %d", r);
+            continue;
+        }
+        if (is_ipc_notify(ipc_status)) { /* received notification */
+            switch (_ENDPOINT_P(msg.m_source)) {
+            case HARDWARE: /* hardware interrupt notification */
+                if (msg.m_notify.interrupts &
+                    BIT(bit_no)) { /* subscribed interrupt */
+                    /* process it */
+                    kbc_ih();
+
+                    if (get_scancode_ready() &&
+                        get_scancode() == KBC_ESC_CODE) {
+                        esc_pressed = true;
+                        break;
+                    }
+                }
+                break;
+            default:
+                break; /* no other notifications expected: do nothing */
+            }
+        } else { /* received a standard message, not a notification */
+                 /* no standard messages expected: do nothing */
+        }
+    }
+
+    if ((r = kbd_unsubscribe_int()) != 0) {
+        printf("kbd_unsubscribe_int failed with: %d\n", r);
+        return 1;
+    }
+
+    if (vg_exit() != OK) {
+        printf("returning to text mode failed\n");
+        return 1;
+    }
+
+    return 0;
 }
