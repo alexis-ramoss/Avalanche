@@ -33,7 +33,19 @@ int main(int argc, char *argv[]) {
 }
 
 int(video_test_init)(uint16_t mode, uint8_t delay) {
-    return 1;
+    if (set_video_mode(mode) != 0){
+        printf("setting to desired mode failed\n");
+        return 1;
+    }
+
+    sleep(delay);
+    
+    if (vg_exit() != 0){
+        printf("returning to text mode failed\n");
+        return 1;
+    }
+
+    return 0;
 }
 
 int(video_test_rectangle)(uint16_t mode, uint16_t x, uint16_t y, uint16_t width,
