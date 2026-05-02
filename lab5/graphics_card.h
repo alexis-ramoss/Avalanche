@@ -17,4 +17,6 @@
 
 int(set_video_mode)(uint16_t mode);
 
+int(access_vram_buffer)(uint16_t mode);
+
 #endif /* _GRAPHICS_CARD_H_ */

@@ -22,3 +22,32 @@ int(set_video_mode)(uint16_t mode){
     }
     return 0;
 }
+
+int(access_vram_buffer)(uint16_t mode){
+    int r;
+    struct minix_mem_range mem_range;
+    unsigned int vram_base_addr;
+    unsigned int vram_size;
+
+    vbe_get_mode_info(mode, &vbe_mode_info);
+
+    vram_base_addr = (unsigned int) vbe_mode_info.PhysBasePtr;
+
+    bytes_per_pixel = (vbe_mode_info.BitsPerPixel + 7) / 8;
+    vram_size = vbe_mode_info.XResolution * vbe_mode_info.YResolution * bytes_per_pixel;
+
+    /* Grant memory mapping permissions */
+    mem_range.mr_base = (phys_bytes)vram_base_addr;
+    mem_range.mr_limit = mem_range.mr_base + vram_size;
+
+    if (OK != (r = sys_privctl(SELF, SYS_PRIV_ADD_MEM, &mem_range)))
+        panic("sys_privctl (ADD_MEM) failed: %d\n", r);
+
+    /* Map memory */
+    video_mem = vm_map_phys(SELF, (void *)mem_range.mr_base, vram_size);
+
+    if (video_mem == MAP_FAILED)
+        panic("couldn't map video memory");
+
+    return 0;
+}
