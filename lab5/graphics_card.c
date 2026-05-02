@@ -51,3 +51,26 @@ int(access_vram_buffer)(uint16_t mode){
 
     return 0;
 }
+
+int(vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color){
+    if (x >= vbe_mode_info.XResolution || y >= vbe_mode_info.YResolution) {
+        printf("out of bounds\n");
+        return 1;
+    }
+
+    uint8_t *pixel_ptr = (uint8_t *)video_mem + (y * vbe_mode_info.BytesPerScanLine) + (x * bytes_per_pixel);
+
+    memcpy(pixel_ptr, &color, bytes_per_pixel);
+
+    return 0;
+}
+
+int(vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color){
+    for (int i = 0; i < len; i++){
+        if (vg_draw_pixel(x + i, y, color) != OK){
+            return 1;
+        }
+    }
+
+    return 0;
+}
