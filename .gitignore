@@ -7,6 +7,9 @@
 *.gdbinit
 output.txt
 trace.txt
+compile_run.sh
+
+.DS_Store
 
 experiment/io_experiment
 lab1/lab1
