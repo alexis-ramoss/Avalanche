@@ -74,3 +74,23 @@ int(vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color){
 
     return 0;
 }
+
+int(vg_draw_img)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t* bytes) {
+    if(bytes == NULL || x < 0 || y < 0 || width < 0 || height < 0 || x > vbe_mode_info.XResolution || y > vbe_mode_info.YResolution) 
+        return 1;
+    
+    // avoid drawing out of bounds    
+    uint16_t length = x + width > vbe_mode_info.XResolution ? vbe_mode_info.XResolution - x : width;
+
+    for(int i = 0; i < height && y + i < vbe_mode_info.YResolution; i++) {
+
+        uint8_t *line_ptr = (uint8_t *)video_mem + ((y + i) * vbe_mode_info.BytesPerScanLine) + (x * bytes_per_pixel); 
+        memcpy(line_ptr, bytes + i * width, length);  
+    }
+    return 0;
+}
+
+int(vg_draw_img)(uint16_t x, uint16_t y, xpm_image_t pixmap) {
+    return vg_draw_img(x, y, pixmap.width, pixmap.height, pixmap.bytes);
+}
+
