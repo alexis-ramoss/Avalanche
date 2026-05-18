@@ -2,6 +2,8 @@
 
 *.a
 *.o
+*.d
+*.depend
 *.gdbinit
 output.txt
 trace.txt
