@@ -28,12 +28,12 @@ int main(int argc, char *argv[]) {
 }
 
 int(proj_main_loop)(int argc, char *argv[]) {
-    if (access_vram_buffer(VBE_MODE_INDEXED) != OK) {
+    if (access_vram_buffer(VBE_MODE_8_8_8) != OK) {
         printf("accessing vram buffer failed\n");
         return 1;
     }
 
-    if (set_video_mode(VBE_MODE_INDEXED) != OK) {
+    if (set_video_mode(VBE_MODE_8_8_8) != OK) {
         printf("setting to desired mode failed\n");
         return 1;
     }
