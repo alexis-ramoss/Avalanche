@@ -135,14 +135,8 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
 
     xpm_load(xpm, XPM_INDEXED, &pixmap);
 
-    for(int i = 0; i < pixmap.height; i++){
-        for(int j = 0; j < pixmap.width; j++){
-            uint32_t color = pixmap.bytes[i*pixmap.width + j];
-            if (vg_draw_pixel(x + j, y + i, color) != OK) {
-                printf("drawing pixel failed\n");
-                return 1;
-            }
-        }
+    if(vg_draw_img(x, y, pixmap.width, pixmap.height, pixmap.bytes) != OK) {
+        printf("drawing image failed\n");
     }
 
     uint8_t bit_no;
