@@ -75,7 +75,7 @@ int(vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color){
     return 0;
 }
 
-int(vg_draw_img)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t* bytes) {
+int(vg_draw_img_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t* bytes) {
     if(bytes == NULL || x < 0 || y < 0 || width < 0 || height < 0 || x > vbe_mode_info.XResolution || y > vbe_mode_info.YResolution) 
         return 1;
     
