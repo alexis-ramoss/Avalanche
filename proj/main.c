@@ -1,5 +1,8 @@
 #include <lcom/lcf.h>
 
+#include "../lab5/graphics_card.h"
+#include "include/main_menu.h"
+
 int main(int argc, char *argv[]) {
     // sets the language of LCF messages (can be either EN-US or PT-PT)
     lcf_set_language("EN-US");
@@ -25,6 +28,24 @@ int main(int argc, char *argv[]) {
 }
 
 int(proj_main_loop)(int argc, char *argv[]) {
-    /* your main loop code here */
+    if (access_vram_buffer(VBE_MODE_INDEXED) != OK) {
+        printf("accessing vram buffer failed\n");
+        return 1;
+    }
+
+    if (set_video_mode(VBE_MODE_INDEXED) != OK) {
+        printf("setting to desired mode failed\n");
+        return 1;
+    }
+
+    draw_bg();
+
+    sleep(5);
+
+    if (vg_exit() != OK) {
+        printf("returning to text mode failed\n");
+        return 1;
+    }
+
     return 0;
 }
