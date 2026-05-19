@@ -84,8 +84,9 @@ int(vg_draw_img_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, 
 
     for(int i = 0; i < height && y + i < vbe_mode_info.YResolution; i++) {
 
-        uint8_t *line_ptr = (uint8_t *)video_mem + ((y + i) * vbe_mode_info.BytesPerScanLine) + (x * bytes_per_pixel); 
-        memcpy(line_ptr, bytes + i * width, length);  
+        uint8_t *line_ptr = (uint8_t *)video_mem + ((y + i) * vbe_mode_info.BytesPerScanLine) + (x * bytes_per_pixel);
+        memcpy(line_ptr, bytes + (i * width * bytes_per_pixel),
+               length * bytes_per_pixel);
     }
     return 0;
 }

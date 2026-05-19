@@ -14,6 +14,7 @@
 #define VIDEO_CARD_SERV 0x10
 
 #define VBE_MODE_INDEXED 0x105
+#define VBE_MODE_8_8_8 0x115
 
 int(set_video_mode)(uint16_t mode);
 
