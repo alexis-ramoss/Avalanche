@@ -91,6 +91,6 @@ int(vg_draw_img_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, 
 }
 
 int(vg_draw_img)(uint16_t x, uint16_t y, xpm_image_t pixmap) {
-    return vg_draw_img(x, y, pixmap.width, pixmap.height, pixmap.bytes);
+    return vg_draw_img_bytes(x, y, pixmap.width, pixmap.height, pixmap.bytes);
 }
 

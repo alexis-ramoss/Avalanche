@@ -135,7 +135,7 @@ int(video_test_xpm)(xpm_map_t xpm, uint16_t x, uint16_t y) {
 
     xpm_load(xpm, XPM_INDEXED, &pixmap);
 
-    if(vg_draw_img(x, y, pixmap.width, pixmap.height, pixmap.bytes) != OK) {
+    if(vg_draw_img_bytes(x, y, pixmap.width, pixmap.height, pixmap.bytes) != OK) {
         printf("drawing image failed\n");
     }
 
