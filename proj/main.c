@@ -3,7 +3,7 @@
 #include "graphics_card.h"
 
 #include "main_menu.h"
-#include "control/game.h"
+#include "game.h"
 
 int main(int argc, char *argv[]) {
     // sets the language of LCF messages (can be either EN-US or PT-PT)

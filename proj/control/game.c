@@ -4,8 +4,9 @@
 #include "utils.h"
 #include "graphics_card.h"
 
-#include "control/game.h"
+#include "game.h"
 #include "main_menu.h"
+#include "arena.h"
 
 int ipc_status;
 message msg;
@@ -88,8 +89,7 @@ int game_tick() {
 
     case PLAYING:
         if (state_switch) {
-            vg_draw_hline(50, 50, 100,
-                          0x0000FF);
+            draw_arena();
             state_switch = false;
         }
 

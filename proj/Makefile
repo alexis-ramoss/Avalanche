@@ -5,11 +5,11 @@ PROG=proj
 .PATH.c: . control model view
 
 # source code files to be compiled
-SRCS = main.c main_menu.c game.c
+SRCS = main.c main_menu.c game.c arena.c
 
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
-CFLAGS += -pedantic -I include -I ../lab1 -I ../lab2 -I ../lab3 -I ../lab4 -I ../lab5
+CFLAGS += -pedantic -I include/control -I include/model -I include/view -I ../lab1 -I ../lab2 -I ../lab3 -I ../lab4 -I ../lab5
 
 # list of library dependencies
 DPADD += ${LIBLCF} ${LIB_NAME} ../lab1/librtc.a ../lab2/libtimer.a ../lab2/libutils.a ../lab3/libkbd.a ../lab4/libmouse.a ../lab5/libgraphics_card.a
