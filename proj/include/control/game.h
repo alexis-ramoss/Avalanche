@@ -1,0 +1,21 @@
+#ifndef _GAME_H_
+#define _GAME_H_
+
+#include <lcom/lcf.h>
+
+typedef enum {
+    MAIN_MENU,
+    PLAYING,
+    SCOREBOARD,
+    EXIT
+} GameState;
+
+int game_init();
+
+int game_exit();
+
+GameState game_get_state();
+
+int game_tick();
+
+#endif /* _GAME_H_ */

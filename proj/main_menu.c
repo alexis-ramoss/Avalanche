@@ -1,7 +1,7 @@
 #include <lcom/lcf.h>
 
-#include "include/main_menu.h"
-#include "../lab5/graphics_card.h"
+#include "main_menu.h"
+#include "graphics_card.h"
 #include "assets/snowy_mountains.xpm"
 
 int(draw_bg)(){
