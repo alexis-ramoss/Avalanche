@@ -20,3 +20,5 @@ int(draw_bg)(){
 
     return 0;
 }
+
+int draw_buttons

@@ -3,6 +3,7 @@
 #include "timer.h"
 #include "utils.h"
 #include "graphics_card.h"
+#include "mouse.h"
 
 #include "game.h"
 #include "main_menu.h"
@@ -13,6 +14,7 @@ message msg;
 int r;
 
 uint8_t timer_bit_no;
+uint8_t mouse_bit_no;
 
 GameState state;
 bool state_switch = false;
@@ -30,6 +32,10 @@ int game_init() {
         return 1;
     }
 
+    if ((r = mouse_subscribe_int(&mouse_bit_no)) != 0) {
+        return 1;
+    }
+
     state = MAIN_MENU;
     state_switch = true;
 
@@ -44,6 +50,10 @@ int game_exit() {
     if ((r = timer_unsubscribe_int()) != 0) {
         return 1;
     }
+
+    if ((r = mouse_unsubscribe_int()) != 0) {
+        return 1;
+    }
     return 0;
 }
 
@@ -56,6 +66,11 @@ void game_set_state(GameState new_state){
 }
 
 int game_tick() {
+
+    uint8_t data;
+    uint8_t mouse_packet[3];
+    int curr_byte = 0;
+    struct packet pp;
     /* Get a request message. */
     if ((r = driver_receive(ANY, &msg, &ipc_status)) != 0) {
         return 0;
@@ -67,6 +82,24 @@ int game_tick() {
                 BIT(timer_bit_no)) { /* subscribed interrupt */
                                /* process it */
                 timer_int_handler();
+            }
+            if (msg.m_notify.interrupts &
+                BIT(mouse_bit_no)) { /* subscribed interrupt */
+                mouse_ih();
+                data = get_mouse_packet();
+                
+                if (!is_valid_data() 
+                || (curr_byte == 0 && !(data & BIT(3)))) { // Synchronize byte number
+                    continue;
+                }
+
+                mouse_packet[curr_byte] = data;
+                ++curr_byte %= 3;
+
+                if (curr_byte == 0) {
+                    parse_mouse_packet(mouse_packet, &pp);
+
+                }
             }
             break;
         default:
