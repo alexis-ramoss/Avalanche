@@ -34,7 +34,8 @@ int(proj_main_loop)(int argc, char *argv[]) {
         return 1;
 
     while (game_get_state() != EXIT) {
-        game_tick();
+        if (game_tick() != OK)
+            return 1;
     }
 
     if (game_exit() != OK)

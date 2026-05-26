@@ -3,6 +3,8 @@
 
 #include <lcom/lcf.h>
 
+#define FPS 24
+
 typedef enum {
     MAIN_MENU,
     PLAYING,
