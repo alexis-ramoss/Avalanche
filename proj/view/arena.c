@@ -4,7 +4,7 @@
 #include "graphics_card.h"
 #include "arena.h"
 
-int(draw_arena)() {
+int draw_arena() {
     xpm_image_t img;
 
     uint8_t *pixmap = xpm_load((xpm_map_t)snow_arena_xpm, XPM_8_8_8, &img);

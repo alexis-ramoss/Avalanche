@@ -4,7 +4,7 @@
 #include "graphics_card.h"
 #include "assets/snowy_mountains.xpm"
 
-int(draw_bg)(){
+int draw_bg(){
     xpm_image_t img;
 
     uint8_t *pixmap = xpm_load((xpm_map_t)snowy_mountains_xpm, XPM_8_8_8, &img);

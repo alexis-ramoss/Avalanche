@@ -8,7 +8,7 @@
 #include "assets/hero/hero1.xpm"
 
 
-int(draw_hero)(int x, int y, char sprite_num){
+int draw_hero(int x, int y, char sprite_num){
     xpm_map_t sprites[] = { (xpm_map_t)hero1_xpm };
 
     xpm_image_t img;

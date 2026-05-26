@@ -4,7 +4,7 @@
 typedef struct {
     int x;          
     int y;          
-    char sprite_num;
+    int sprite_num;
 } Hero;
 
 void hero_init(int x, int y);

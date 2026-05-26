@@ -18,6 +18,8 @@ int game_exit();
 
 GameState game_get_state();
 
+void game_set_state(GameState new_state);
+
 int game_tick();
 
 #endif /* _GAME_H_ */

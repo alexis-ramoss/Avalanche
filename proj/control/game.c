@@ -8,6 +8,7 @@
 #include "main_menu.h"
 #include "arena.h"
 #include "hero_view.h"
+#include "hero_model.h"
 
 int ipc_status;
 message msg;
@@ -16,6 +17,7 @@ int r;
 uint8_t timer_bit_no;
 
 GameState state;
+bool state_change;
 
 int game_init() {
     if (access_vram_buffer(VBE_MODE_8_8_8) != OK) {
@@ -31,6 +33,7 @@ int game_init() {
     }
 
     state = MAIN_MENU;
+    state_change = true;
 
     return 0;
 }
@@ -53,6 +56,21 @@ GameState game_get_state(){
 
 void game_set_state(GameState new_state){
     state = new_state;
+    state_change = true;
+}
+
+int main_menu_init() {
+    state_change = false;
+
+    return 0;
+}
+
+int arena_init() {
+    state_change = false;
+
+    hero_init(100, 100);
+
+    return 0;
 }
 
 int game_tick() {
@@ -71,21 +89,31 @@ int game_tick() {
                 if (get_int_counter() % FPS == 0) {
                     switch (state) {
                         case MAIN_MENU:
+                            if (state_change) {
+                                if (main_menu_init() != OK)
+                                    return 1;
+                            }
+
                             if (draw_bg() != OK)
                                 return 1;
 
-                            if (get_int_counter() % (5 * sys_hz()) == 0) {
+                            if (get_int_counter() % (1 * sys_hz()) == 0) {
                                 game_set_state(PLAYING);
                             }
                             break;
 
                         case PLAYING:
+                            if (state_change){
+                                if (arena_init() != OK)
+                                    return 1;
+                            }
+
                             if (draw_arena() != OK)
                                 return 1;
-                            if (draw_hero(100, 100, 1) != OK)
+                            if (draw_hero(get_hero()->x, get_hero()->y, get_hero()->sprite_num) != OK)
                                 return 1;
 
-                            if (get_int_counter() % (5 * sys_hz()) == 0) {
+                            if (get_int_counter() % (1 * sys_hz()) == 0) {
                                 game_set_state(EXIT);
                             }
                             break;
