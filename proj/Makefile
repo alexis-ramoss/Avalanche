@@ -5,7 +5,7 @@ PROG=proj
 .PATH.c: . control model view
 
 # source code files to be compiled
-SRCS = main.c main_menu.c game.c arena.c hero_view.c hero_model.c
+SRCS = main.c main_menu.c game.c arena.c hero_view.c hero_model.c hero_control.c
 
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set

@@ -7,6 +7,9 @@ typedef struct {
     int sprite_num;
 } Hero;
 
+#define HERO_WIDTH 60
+#define HERO_HEIGHT 80
+
 void hero_init(int x, int y);
 
 void hero_move(int dx, int dy);
