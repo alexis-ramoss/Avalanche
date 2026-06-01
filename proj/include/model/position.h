@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-typedef struct {
+typedef struct position {
     uint16_t x;
     uint16_t y;
     // z-index may be required

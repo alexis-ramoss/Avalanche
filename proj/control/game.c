@@ -8,6 +8,7 @@
 #include "game.h"
 #include "main_menu.h"
 #include "arena.h"
+#include "cursor.h"
 
 int ipc_status;
 message msg;
@@ -32,7 +33,15 @@ int game_init() {
         return 1;
     }
 
+    if (mouse_enable_data_reporting_mine() != 0) {
+        return 1;
+    }
+
     if ((r = mouse_subscribe_int(&mouse_bit_no)) != 0) {
+        return 1;
+    }
+
+    if (init_main_menu() != 0 || init_cursor() != 0) {
         return 1;
     }
 
@@ -52,6 +61,10 @@ int game_exit() {
     }
 
     if ((r = mouse_unsubscribe_int()) != 0) {
+        return 1;
+    }
+
+    if (mouse_disable_data_reporting() != 0) {
         return 1;
     }
     return 0;
@@ -90,15 +103,19 @@ int game_tick() {
                 
                 if (!is_valid_data() 
                 || (curr_byte == 0 && !(data & BIT(3)))) { // Synchronize byte number
-                    continue;
+                    break;
                 }
 
-                mouse_packet[curr_byte] = data;
-                ++curr_byte %= 3;
+                mouse_packet[curr_byte++] = data;
+                curr_byte %= 3;
 
                 if (curr_byte == 0) {
                     parse_mouse_packet(mouse_packet, &pp);
+                    update_cursor_position(pp.delta_x, pp.delta_y);
+                    if (pp.lb) {
+                        press_cursor_lb();
 
+                    }
                 }
             }
             break;
@@ -111,8 +128,8 @@ int game_tick() {
 
     switch (state) {
     case MAIN_MENU:
-        if (state_switch) { draw_bg(); state_switch = false;}
-
+        draw_bg();
+        draw_cursor();
         if (get_int_counter() >= (int)(5 * sys_hz())) {
             game_set_state(PLAYING); 
             state_switch = true;

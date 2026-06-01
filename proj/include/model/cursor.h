@@ -2,11 +2,15 @@
 #define _CURSOR_H_
 #include <lcom/lcf.h>
 
-typedef cursor cursor;
+#include "position.h"
 
-int init_cursor(xpm_image_t* img):
+typedef struct cursor cursor;
 
-position* get_cursor_position();
+int init_cursor();
+
+int draw_cursor();
+
+position get_cursor_position();
 
 void update_cursor_position(uint8_t delta_x, uint16_t delta_y);
 
@@ -14,4 +18,4 @@ void press_cursor_lb();
 
 bool release_cursor_lb();
 
-#endif /* _BUTTON_H_ */
+#endif /* _CURSOR_H_ */
