@@ -5,6 +5,9 @@
 
 #define FPS 24
 
+#define MIDDLE_SCREEN_X 400
+#define GROUND_LEVEL_HEIGHT 540
+
 typedef enum {
     MAIN_MENU,
     PLAYING,

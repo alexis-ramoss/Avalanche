@@ -1,6 +1,7 @@
 #include <lcom/lcf.h>
 
 #include "timer.h"
+#include "kbd.h"
 #include "utils.h"
 #include "graphics_card.h"
 
@@ -9,15 +10,19 @@
 #include "arena.h"
 #include "hero_view.h"
 #include "hero_model.h"
+#include "hero_control.h"
 
 int ipc_status;
 message msg;
 int r;
 
 uint8_t timer_bit_no;
+uint8_t kbd_bit_no;
 
 GameState state;
 bool state_change;
+
+uint8_t scancode[2];
 
 int game_init() {
     if (access_vram_buffer(VBE_MODE_8_8_8) != OK) {
@@ -29,6 +34,10 @@ int game_init() {
     }
 
     if ((r = timer_subscribe_int(&timer_bit_no)) != OK) {
+        return 1;
+    }
+
+    if ((r = kbd_subscribe_int(&kbd_bit_no)) != OK) {
         return 1;
     }
 
@@ -68,7 +77,7 @@ int main_menu_init() {
 int arena_init() {
     state_change = false;
 
-    hero_init(100, 100);
+    hero_init(MIDDLE_SCREEN_X - HERO_WIDTH/2, GROUND_LEVEL_HEIGHT - HERO_HEIGHT);
 
     return 0;
 }
@@ -81,46 +90,60 @@ int game_tick() {
     if (is_ipc_notify(ipc_status)) { /* received notification */
         switch (_ENDPOINT_P(msg.m_source)) {
         case HARDWARE: /* hardware interrupt notification */
-            if (msg.m_notify.interrupts &
-                BIT(timer_bit_no)) { /* subscribed interrupt */
+            if (msg.m_notify.interrupts & BIT(timer_bit_no)) { /* subscribed interrupt */
                                /* process it */
                 timer_int_handler();
-
                 if (get_int_counter() % FPS == 0) {
                     switch (state) {
-                        case MAIN_MENU:
-                            if (state_change) {
-                                if (main_menu_init() != OK)
-                                    return 1;
-                            }
-
-                            if (draw_bg() != OK)
+                    case MAIN_MENU:
+                        if (state_change) {
+                            if (main_menu_init() != OK)
                                 return 1;
+                        }
 
-                            if (get_int_counter() % (1 * sys_hz()) == 0) {
-                                game_set_state(PLAYING);
-                            }
-                            break;
+                        if (draw_bg() != OK)
+                            return 1;
 
-                        case PLAYING:
-                            if (state_change){
-                                if (arena_init() != OK)
-                                    return 1;
-                            }
+                        if (scancode[0] == SCAN_MAKE_SPACE) {
+                            game_set_state(PLAYING);
+                        }
+                        else if (scancode[0] == SCAN_MAKE_ESC) {
+                            game_set_state(EXIT);
+                        }
+                        break;
 
-                            if (draw_arena() != OK)
+                    case PLAYING:
+                        if (state_change) {
+                            if (arena_init() != OK)
                                 return 1;
-                            if (draw_hero(get_hero()->x, get_hero()->y, get_hero()->sprite_num) != OK)
-                                return 1;
+                        }
 
-                            if (get_int_counter() % (1 * sys_hz()) == 0) {
-                                game_set_state(EXIT);
-                            }
-                            break;
+                        if (draw_arena() != OK)
+                            return 1;
 
-                        default:
-                            break;
+                        if (hero_action(scancode[0]) != OK)
+                            return 1;
+
+                        if (draw_hero(get_hero()->x, get_hero()->y,
+                                      get_hero()->sprite_num) != OK)
+                            return 1;
+
+                        if (scancode[0] == SCAN_BREAK_ESC) {
+                            game_set_state(MAIN_MENU);
+                        }
+                        break;
+
+                    default:
+                        break;
                     }
+                }
+            }
+
+            if (msg.m_notify.interrupts & BIT(kbd_bit_no)) {
+                kbc_ih();
+
+                if (get_scancode_ready()) {
+                    scancode[0] = get_scancode();
                 }
             }
             break;
