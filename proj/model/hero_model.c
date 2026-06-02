@@ -17,7 +17,6 @@ void hero_init(float x, float y) {
     hero.sprite_num = 1;
 }
 
-
 hero_t* get_hero() {
     return &hero;
 }
