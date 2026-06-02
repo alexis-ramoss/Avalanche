@@ -101,7 +101,7 @@ int game_tick() {
             if (msg.m_notify.interrupts & BIT(timer_bit_no)) { /* subscribed interrupt */
                                /* process it */
                 timer_int_handler();
-                if (get_int_counter() % FPS == 0) {
+                if (get_int_counter() % (sys_hz() / FPS) == 0) {
                     switch (state) {
                     case MAIN_MENU:
                         if (state_change) {
