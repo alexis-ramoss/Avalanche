@@ -11,6 +11,7 @@
 #include "hero_view.h"
 #include "hero_model.h"
 #include "hero_control.h"
+#include "kbd_scancodes.h"
 
 int ipc_status;
 message msg;
@@ -52,9 +53,11 @@ int game_exit() {
         return 1;
     }
 
-    if ((r = timer_unsubscribe_int()) != OK) {
+    if ((r = timer_unsubscribe_int()) != OK)
         return 1;
-    }
+
+    if ((r = kbd_unsubscribe_int()) != OK)
+        return 1;
 
     return 0;
 }
@@ -69,12 +72,17 @@ void game_set_state(GameState new_state){
 }
 
 int main_menu_init() {
+    load_main_menu();
+
     state_change = false;
 
     return 0;
 }
 
 int arena_init() {
+    load_arena();
+    load_hero();
+
     state_change = false;
 
     hero_init(MIDDLE_SCREEN_X - HERO_WIDTH/2, GROUND_LEVEL_HEIGHT - HERO_HEIGHT);
@@ -101,13 +109,15 @@ int game_tick() {
                                 return 1;
                         }
 
-                        if (draw_bg() != OK)
+                        if (draw_main_menu_bg() != OK)
                             return 1;
 
                         if (scancode[0] == SCAN_MAKE_SPACE) {
+                            unload_main_menu();
                             game_set_state(PLAYING);
                         }
                         else if (scancode[0] == SCAN_MAKE_ESC) {
+                            unload_main_menu();
                             game_set_state(EXIT);
                         }
                         break;
@@ -129,6 +139,8 @@ int game_tick() {
                             return 1;
 
                         if (scancode[0] == SCAN_BREAK_ESC) {
+                            unload_arena();
+                            unload_hero();
                             game_set_state(MAIN_MENU);
                         }
                         break;

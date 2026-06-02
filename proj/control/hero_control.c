@@ -3,6 +3,7 @@
 #include "hero_control.h"
 #include "hero_model.h"
 #include "game.h"
+#include "kbd_scancodes.h"
 
 int hero_action(uint8_t scancode){
     switch (scancode) {
