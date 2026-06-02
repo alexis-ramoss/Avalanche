@@ -5,17 +5,34 @@
 #include "game.h"
 #include "kbd_scancodes.h"
 
-int hero_action(uint8_t scancode){
+static bool is_key_A_pressed = false;
+static bool is_key_D_pressed = false;
+
+void hero_action(uint8_t scancode){
     switch (scancode) {
     case SCAN_MAKE_D:
-        hero_move(1, 0);
+        is_key_D_pressed = true;
         break;
     case SCAN_MAKE_A:
-        hero_move(-1, 0);
+        is_key_A_pressed = true;
+        break;
+    case SCAN_BREAK_D:
+        is_key_D_pressed = false;
+        break;
+    case SCAN_BREAK_A:
+        is_key_A_pressed = false;
         break;
     default:
         break;
     }
+}
 
-    return 0;
+void hero_control_process_movement() {
+    if (is_key_A_pressed && !is_key_D_pressed) {
+        hero_set_accelaration(-HERO_ACCELERATION, 0.0f);
+    } else if (is_key_D_pressed && !is_key_A_pressed) {
+        hero_set_accelaration(HERO_ACCELERATION, 0.0f);
+    } else {
+        hero_set_accelaration(0.0f, 0.0f);
+    }
 }

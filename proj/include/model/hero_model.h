@@ -1,19 +1,30 @@
 #ifndef _HERO_MODEL_H_
 #define _HERO_MODEL_H_
 
-typedef struct {
-    int x;          
-    int y;          
-    int sprite_num;
-} Hero;
+#include <stdbool.h>
+#include <stdint.h>
 
 #define HERO_WIDTH 60
 #define HERO_HEIGHT 80
+#define HERO_MAX_SPEED 5.0f
+#define HERO_ACCELERATION 0.5f
+#define HERO_DECELERATION 0.3f
+#define HERO_STOP_THRESHOLD 0.1f
 
-void hero_init(int x, int y);
+typedef struct {
+    float x, y;
+    float vx, vy;
+    float ax, ay;
+    int sprite_num;
+} hero_t;
 
-void hero_move(int dx, int dy);
 
-Hero* get_hero();
+void hero_init(float x, float y);
 
-#endif //_HERO_MODEL_H_
+hero_t *get_hero();
+
+void hero_set_accelaration(float ax, float ay);
+
+void hero_update_physics();
+
+#endif // _HERO_MODEL_H_

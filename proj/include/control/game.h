@@ -5,6 +5,9 @@
 
 #define FPS 24
 
+#define H_RES 800
+#define V_RES 600
+
 #define MIDDLE_SCREEN_X 400
 #define GROUND_LEVEL_HEIGHT 540
 

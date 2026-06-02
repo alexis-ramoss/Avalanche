@@ -1,6 +1,8 @@
 #ifndef _HERO_CONTROL_H_
 #define _HERO_CONTROL_H_
 
-int hero_action(uint8_t scancode);
+void hero_action(uint8_t scancode);
+
+void hero_control_process_movement();
 
 #endif //_HERO_CONTROL_H_

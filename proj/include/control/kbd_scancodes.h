@@ -1,8 +1,6 @@
 #ifndef _KBD_SCANCODES_H_
 #define _KBD_SCANCODES_H_
 
-int hero_action(uint8_t scancode);
-
 #define SCAN_MAKE_ESC 0x01
 #define SCAN_BREAK_ESC 0x81
 

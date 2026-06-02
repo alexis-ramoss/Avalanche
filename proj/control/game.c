@@ -131,8 +131,9 @@ int game_tick() {
                         if (draw_arena() != OK)
                             return 1;
 
-                        if (hero_action(scancode[0]) != OK)
-                            return 1;
+                        hero_action(scancode[0]);
+                        hero_control_process_movement();
+                        hero_update_physics();
 
                         if (draw_hero(get_hero()->x, get_hero()->y,
                                       get_hero()->sprite_num) != OK)
