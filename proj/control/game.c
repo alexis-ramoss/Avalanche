@@ -82,6 +82,7 @@ int main_menu_init() {
 int arena_init() {
     load_arena();
     load_hero();
+    load_weapon();
 
     state_change = false;
 
@@ -138,10 +139,17 @@ int game_tick() {
                         if (draw_hero(get_hero()->x, get_hero()->y,
                                       get_hero()->sprite_num) != OK)
                             return 1;
+                        
+                        if (get_hero()->weapon_fired){
+                            if (draw_weapon(get_hero()->x + HERO_WIDTH/2, get_hero()->y - 400) != OK)
+                                return 1;
+                        }
 
                         if (scancode[0] == SCAN_BREAK_ESC) {
                             unload_arena();
                             unload_hero();
+                            unload_weapon();
+
                             game_set_state(MAIN_MENU);
                         }
                         break;

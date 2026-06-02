@@ -14,6 +14,7 @@ void hero_init(float x, float y) {
     hero.vy = 0.0f;
     hero.ax = 0.0f;
     hero.ay = 0.0f;
+    hero.weapon_fired = false;
     hero.sprite_num = 1;
 }
 
@@ -25,6 +26,11 @@ void hero_set_accelaration(float ax, float ay){
     hero.ax = ax;
     hero.ay = ay;
 }
+
+void hero_set_weapon_fired(bool fired) {
+    hero.weapon_fired = fired;
+}
+
 
 void hero_update_physics() {
     hero.vx += hero.ax;

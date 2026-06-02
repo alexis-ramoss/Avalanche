@@ -15,6 +15,7 @@ typedef struct {
     float x, y;
     float vx, vy;
     float ax, ay;
+    bool weapon_fired;
     int sprite_num;
 } hero_t;
 
@@ -24,6 +25,8 @@ void hero_init(float x, float y);
 hero_t *get_hero();
 
 void hero_set_accelaration(float ax, float ay);
+
+void hero_set_weapon_fired(bool fired);
 
 void hero_update_physics();
 
