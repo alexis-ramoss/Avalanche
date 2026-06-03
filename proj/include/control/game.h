@@ -3,7 +3,7 @@
 
 #include <lcom/lcf.h>
 
-#define FPS 24
+#define FPS 30
 
 #define H_RES 800
 #define V_RES 600

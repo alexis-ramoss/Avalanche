@@ -51,7 +51,7 @@ void unload_weapon() {
 }
 
 int draw_hero(int x, int y, char sprite_num) {
-    if (vg_draw_img(x, y, img_hero) != OK) {
+    if (vg_draw_sprite(x, y, img_hero) != OK) {
         return 1;
     }
 
@@ -59,7 +59,7 @@ int draw_hero(int x, int y, char sprite_num) {
 }
 
 int draw_weapon(int x, int y) {
-    if (vg_draw_img(x, y, img_weapon) != OK) {
+    if (vg_draw_sprite(x, y, img_weapon) != OK) {
         return 1;
     }
 
