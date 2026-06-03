@@ -11,7 +11,7 @@ void unload_hero();
 
 void unload_weapon();
 
-int draw_hero(int x, int y, char sprite_num);
+int draw_hero(int x, int y, char sprite_num, bool flipped);
 
 int draw_weapon(int x, int y);
 

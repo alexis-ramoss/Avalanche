@@ -10,6 +10,7 @@
 #define HERO_ACCELERATION 0.5f
 #define HERO_DECELERATION 0.3f
 #define HERO_STOP_THRESHOLD 0.1f
+#define HERO_SPRITE_NUM 3
 
 typedef struct {
     float x, y;
@@ -17,6 +18,8 @@ typedef struct {
     float ax, ay;
     bool weapon_fired;
     int sprite_num;
+    int animation_timer;
+    bool flipped;
 } hero_t;
 
 

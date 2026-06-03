@@ -16,6 +16,8 @@ void hero_init(float x, float y) {
     hero.ay = 0.0f;
     hero.weapon_fired = false;
     hero.sprite_num = 1;
+    hero.animation_timer = 0;
+    hero.flipped = false;
 }
 
 hero_t* get_hero() {
@@ -58,6 +60,23 @@ void hero_update_physics() {
 
     hero.x += hero.vx;
     hero.y += hero.vy;
+
+    if (hero.vx > 0) {
+        hero.flipped = true;
+    } else if (hero.vx < 0) {
+        hero.flipped = false;
+    }
+
+    if (hero.vx != 0.0f || hero.vy != 0.0f) {
+        hero.animation_timer++;
+        if (hero.animation_timer >= 7) { // TODO: change this hardcoded value to be FPS independent
+            hero.sprite_num = (hero.sprite_num % HERO_SPRITE_NUM) + 1;
+            hero.animation_timer = 0;
+        }
+    } else {
+        hero.sprite_num = 1;
+        hero.animation_timer = 0;
+    }
 
     
     if (hero.x < 0) hero.x = 0;

@@ -121,3 +121,38 @@ int(vg_draw_sprite_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t heigh
     }
     return 0;
 }
+
+int(vg_draw_sprite_flipped)(uint16_t x, uint16_t y, xpm_image_t pixmap) {
+    return vg_draw_sprite_bytes_flipped(x, y, pixmap.width, pixmap.height,
+                                pixmap.bytes);
+}
+
+int(vg_draw_sprite_bytes_flipped)(uint16_t x, uint16_t y, uint16_t width,
+                          uint16_t height, uint8_t *bytes) {
+    if (bytes == NULL)
+        return 1;
+
+    // get the transparency color for the xpm 8 8 8 mode
+    uint32_t transparent = xpm_transparency_color(XPM_8_8_8);
+
+    uint32_t color = 0;
+
+    for (uint16_t i = 0; i < height; i++) {
+        if (y + i >= vbe_mode_info.YResolution)
+            break; // Vertical clipping
+        for (uint16_t j = 0; j < width; j++) {
+            if (x + j >= vbe_mode_info.XResolution)
+                break; // Horizontal clipping
+
+            color = 0;
+            memcpy(&color, bytes + (i * width + (width - 1 - j)) * bytes_per_pixel,
+                   bytes_per_pixel);
+
+            if (color != transparent) {
+                if (vg_draw_pixel(x + j, y + i, color) != OK)
+                    return 1;
+            }
+        }
+    }
+    return 0;
+}

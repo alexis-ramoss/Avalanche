@@ -137,7 +137,7 @@ int game_tick() {
                         hero_update_physics();
 
                         if (draw_hero(get_hero()->x, get_hero()->y,
-                                      get_hero()->sprite_num) != OK)
+                                      get_hero()->sprite_num, get_hero()->flipped) != OK)
                             return 1;
                         
                         if (get_hero()->weapon_fired){

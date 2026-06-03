@@ -7,20 +7,26 @@
 #include "hero_view.h"
 
 #include "assets/hero/hero1.xpm"
+#include "assets/hero/hero2.xpm"
+#include "assets/hero/hero3.xpm"
 #include "assets/hero/harpoon.xpm"
 
-static xpm_image_t img_hero;
+static xpm_image_t hero_sprites[3];
 static xpm_image_t img_weapon;
 
 int load_hero(){
-    uint8_t *pixmap = xpm_load((xpm_map_t)hero1_xpm, XPM_8_8_8, &img_hero);
+    xpm_map_t maps[] = {(xpm_map_t)hero1_xpm, (xpm_map_t)hero2_xpm, (xpm_map_t)hero3_xpm};
+    
+    for (int i = 0; i < 3; i++) {
+        uint8_t *pixmap = xpm_load(maps[i], XPM_8_8_8, &hero_sprites[i]);
 
-    if (pixmap == NULL) {
-        return 1;
+        if (pixmap == NULL) {
+            return 1;
+        }
+
+        hero_sprites[i].bytes = pixmap;
     }
-
-    img_hero.bytes = pixmap;
-
+    
     return 0;
 }
 
@@ -37,9 +43,11 @@ int load_weapon() {
 }
 
 void unload_hero() {
-    if (img_hero.bytes) {
-        free(img_hero.bytes);
-        img_hero.bytes = NULL;
+    for (int i = 0; i < 3; i++) {
+        if (hero_sprites[i].bytes) {
+            free(hero_sprites[i].bytes);
+            hero_sprites[i].bytes = NULL;
+        }
     }
 }
 
@@ -50,9 +58,16 @@ void unload_weapon() {
     }
 }
 
-int draw_hero(int x, int y, char sprite_num) {
-    if (vg_draw_sprite(x, y, img_hero) != OK) {
-        return 1;
+int draw_hero(int x, int y, char sprite_num, bool flipped) {
+    if (flipped) {
+        if (vg_draw_sprite_flipped(x, y, hero_sprites[sprite_num - 1]) != OK) {
+            return 1;
+        }
+    }
+    else {
+        if (vg_draw_sprite(x, y, hero_sprites[sprite_num - 1]) != OK) {
+            return 1;
+        }
     }
 
     return 0;
