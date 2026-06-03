@@ -79,6 +79,10 @@ int main_menu_init() {
     return 0;
 }
 
+void main_menu_exit() {
+    unload_main_menu();
+}
+
 int arena_init() {
     load_arena();
     load_hero();
@@ -91,89 +95,92 @@ int arena_init() {
     return 0;
 }
 
-int game_tick() {
-    /* Get a request message. */
-    if ((r = driver_receive(ANY, &msg, &ipc_status)) != OK) {
-        return 1;
-    }
-    if (is_ipc_notify(ipc_status)) { /* received notification */
-        switch (_ENDPOINT_P(msg.m_source)) {
-        case HARDWARE: /* hardware interrupt notification */
-            if (msg.m_notify.interrupts & BIT(timer_bit_no)) { /* subscribed interrupt */
-                               /* process it */
-                timer_int_handler();
-                if (get_int_counter() % (sys_hz() / FPS) == 0) {
-                    switch (state) {
-                    case MAIN_MENU:
-                        if (state_change) {
-                            if (main_menu_init() != OK)
+void arena_exit() {
+    unload_arena();
+    unload_hero();
+    unload_weapon();
+}
+
+    int game_tick() {
+        /* Get a request message. */
+        if ((r = driver_receive(ANY, &msg, &ipc_status)) != OK) {
+            return 1;
+        }
+        if (is_ipc_notify(ipc_status)) { /* received notification */
+            switch (_ENDPOINT_P(msg.m_source)) {
+            case HARDWARE: /* hardware interrupt notification */
+                if (msg.m_notify.interrupts &
+                    BIT(timer_bit_no)) { /* subscribed interrupt */
+                                         /* process it */
+                    timer_int_handler();
+                    if (get_int_counter() % (sys_hz() / FPS) == 0) {
+                        switch (state) {
+                        case MAIN_MENU:
+                            if (state_change) {
+                                if (main_menu_init() != OK)
+                                    return 1;
+                            }
+
+                            if (draw_main_menu_bg() != OK)
                                 return 1;
-                        }
 
-                        if (draw_main_menu_bg() != OK)
-                            return 1;
+                            if (scancode[0] == SCAN_MAKE_SPACE) {
+                                main_menu_exit();
+                                game_set_state(PLAYING);
+                            } else if (scancode[0] == SCAN_MAKE_ESC) {
+                                main_menu_exit();
+                                game_set_state(EXIT);
+                            }
+                            break;
 
-                        if (scancode[0] == SCAN_MAKE_SPACE) {
-                            unload_main_menu();
-                            game_set_state(PLAYING);
-                        }
-                        else if (scancode[0] == SCAN_MAKE_ESC) {
-                            unload_main_menu();
-                            game_set_state(EXIT);
-                        }
-                        break;
+                        case PLAYING:
+                            if (state_change) {
+                                if (arena_init() != OK)
+                                    return 1;
+                            }
 
-                    case PLAYING:
-                        if (state_change) {
-                            if (arena_init() != OK)
+                            if (draw_arena() != OK)
                                 return 1;
-                        }
 
-                        if (draw_arena() != OK)
-                            return 1;
+                            hero_action(scancode[0]);
 
-                        hero_action(scancode[0]);
-                        hero_control_process_movement();
-                        hero_update_physics();
-
-                        if (draw_hero(get_hero()->x, get_hero()->y,
-                                      get_hero()->sprite_num, get_hero()->flipped) != OK)
-                            return 1;
-                        
-                        if (get_hero()->weapon_fired){
-                            if (draw_weapon(get_hero()->x + HERO_WIDTH/2, get_hero()->y - 400) != OK)
+                            if (draw_hero(get_hero()->x, get_hero()->y,
+                                          get_hero()->sprite_num,
+                                          get_hero()->flipped) != OK)
                                 return 1;
+
+                            if (get_hero()->weapon_fired) {
+                                if (draw_weapon(get_hero()->x + HERO_WIDTH / 2,
+                                                get_hero()->y - 400) != OK)
+                                    return 1;
+                            }
+
+                            if (scancode[0] == SCAN_BREAK_ESC) {
+                                arena_exit();
+                                game_set_state(MAIN_MENU);
+                            }
+                            break;
+
+                        default:
+                            break;
                         }
-
-                        if (scancode[0] == SCAN_BREAK_ESC) {
-                            unload_arena();
-                            unload_hero();
-                            unload_weapon();
-
-                            game_set_state(MAIN_MENU);
-                        }
-                        break;
-
-                    default:
-                        break;
                     }
                 }
-            }
 
-            if (msg.m_notify.interrupts & BIT(kbd_bit_no)) {
-                kbc_ih();
+                if (msg.m_notify.interrupts & BIT(kbd_bit_no)) {
+                    kbc_ih();
 
-                if (get_scancode_ready()) {
-                    scancode[0] = get_scancode();
+                    if (get_scancode_ready()) {
+                        scancode[0] = get_scancode();
+                    }
                 }
+                break;
+            default:
+                break; /* no other notifications expected: do nothing */
             }
-            break;
-        default:
-            break; /* no other notifications expected: do nothing */
+        } else { /* received a standard message, not a notification */
+            /* no standard messages expected: do nothing */
         }
-    } else { /* received a standard message, not a notification */
-        /* no standard messages expected: do nothing */
-    }
 
-    return 0;
-}
+        return 0;
+    }

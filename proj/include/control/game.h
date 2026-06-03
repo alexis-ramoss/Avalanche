@@ -26,6 +26,14 @@ GameState game_get_state();
 
 void game_set_state(GameState new_state);
 
+int main_menu_init();
+
+void main_menu_exit();
+
+int arena_init();
+
+void arena_exit();
+
 int game_tick();
 
 #endif /* _GAME_H_ */

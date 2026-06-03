@@ -14,7 +14,7 @@ static int weapon_fire_start = 0;
 
 void hero_action(uint8_t scancode){
     if (get_hero()->weapon_fired) {
-        if (get_int_counter() - weapon_fire_start > 30) {
+        if (get_int_counter() - weapon_fire_start > (int)(sys_hz() / 2)) {
             hero_set_weapon_fired(false);
         }
     }
@@ -38,6 +38,10 @@ void hero_action(uint8_t scancode){
     default:
         break;
     }
+
+    hero_control_process_movement();
+
+    hero_update_physics();
 }
 
 void hero_control_process_movement() {

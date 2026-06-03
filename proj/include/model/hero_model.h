@@ -12,6 +12,8 @@
 #define HERO_STOP_THRESHOLD 0.1f
 #define HERO_SPRITE_NUM 3
 
+#define ANIMATION_SPEED 14
+
 typedef struct {
     float x, y;
     float vx, vy;
