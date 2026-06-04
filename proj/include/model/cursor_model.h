@@ -4,13 +4,16 @@
 
 #include "position.h"
 
+#define SCREEN_Y_RES 600
+#define SCREEN_X_RES 800
+
 typedef struct cursor cursor;
 
 int init_cursor();
 
 position get_cursor_position();
 
-void update_cursor_position(uint8_t delta_x, uint16_t delta_y);
+void update_cursor_position(int16_t delta_x, int16_t delta_y);
 
 void press_cursor_lb();
 

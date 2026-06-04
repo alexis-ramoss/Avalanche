@@ -1,7 +1,9 @@
 #include <lcom/lcf.h>
+#include "graphics_card.h"
 #include "assets/cursor.xpm"
 #include "cursor_view.h"
 #include "cursor_model.h"
+
 
 static xpm_image_t img_cursor;
 
@@ -15,7 +17,7 @@ int load_cursor() {
     return 0;
 }
 
-int unload_cursor() {
+void unload_cursor() {
     if (img_cursor.bytes) {
         free(img_cursor.bytes);
         img_cursor.bytes = NULL;
@@ -24,7 +26,8 @@ int unload_cursor() {
 
 int draw_cursor() {
 
-    if (vg_draw_img(0, 0,  ) != OK) {
+    position pos = get_cursor_position();
+    if (vg_draw_sprite(pos.x, pos.y, img_cursor) != OK) {
         return 1;
     }
     return 0;

@@ -13,6 +13,8 @@
 #include "hero_model.h"
 #include "hero_control.h"
 #include "kbd_scancodes.h"
+#include "cursor_model.h"
+#include "cursor_view.h"
 
 int ipc_status;
 message msg;
@@ -58,10 +60,6 @@ int game_init() {
         return 1;
     }
 
-    if (init_main_menu() != 0 || init_cursor() != 0) {
-        return 1;
-    }
-
     state = MAIN_MENU;
     state_change = true;
 
@@ -103,6 +101,8 @@ void game_set_state(GameState new_state){
 
 int main_menu_init() {
     load_main_menu();
+    init_cursor();
+    load_cursor();
 
     state_change = false;
 
@@ -111,6 +111,7 @@ int main_menu_init() {
 
 void main_menu_exit() {
     unload_main_menu();
+    unload_cursor();
 }
 
 int arena_init() {
@@ -152,6 +153,9 @@ int game_tick() {
                         }
 
                         if (draw_main_menu_bg() != OK)
+                            return 1;
+
+                        if(draw_cursor() != OK)
                             return 1;
 
                         if (scancode[0] == SCAN_MAKE_SPACE) {
@@ -222,7 +226,8 @@ int game_tick() {
 
                 if (curr_byte == 0) {
                     parse_mouse_packet(mouse_packet, &pp);
-                    update_cursor_position(pp.delta_x, pp.delta_y);
+                    printf("mouse stuff %d %d", (int)pp.delta_x, (int)pp.delta_y);
+                    update_cursor_position((int16_t)pp.delta_x, (int16_t)pp.delta_y);
                     if (pp.lb) {
                         press_cursor_lb();
                     }

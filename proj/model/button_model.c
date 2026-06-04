@@ -1,6 +1,6 @@
 #include <lcom/lcf.h>
 
-#include "button.h"
+#include "button_model.h"
 #include "position.h"
 
 struct button {
