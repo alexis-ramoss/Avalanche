@@ -3,13 +3,18 @@
 
 #include "position.h"
 
-typedef struct button button;
-
 typedef enum {
-    START,
-    EXIT,
-    SETTINGS,
+    ACTION_START,
+    ACTION_EXIT,
+    ACTION_SETTINGS,
 } ButtonAction;
+
+typedef struct button {
+    uint16_t width, height;
+    bool isPressed;
+    ButtonAction action;
+    position pos;
+} button;
 
 int init_button(button* button, position pos, uint16_t width, uint16_t height, ButtonAction action);
 

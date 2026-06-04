@@ -27,13 +27,13 @@ int draw_button(button* button) {
     xpm_image_t img;
 
     switch(get_button_action(button)) {
-        case START:
+        case ACTION_START:
         default:
             img = img_btn_start; 
     }
 
     position pos = get_position(button);
-    if (vg_draw_sprite(pos.x - get_width(button) / 2 , pos.y + get_height(button) / 2, img) != OK) {
+    if (vg_draw_sprite(pos.x - img.width / 2 , pos.y + img.height / 2, img) != OK) {
         return 1;
     }
     return 0;

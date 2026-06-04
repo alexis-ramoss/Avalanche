@@ -4,9 +4,6 @@
 
 #include "position.h"
 
-#define SCREEN_Y_RES 600
-#define SCREEN_X_RES 800
-
 typedef struct cursor cursor;
 
 int init_cursor();

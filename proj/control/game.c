@@ -15,6 +15,9 @@
 #include "kbd_scancodes.h"
 #include "cursor_model.h"
 #include "cursor_view.h"
+#include "button_view.h"
+#include "main_menu_ui.h"
+#include "button_model.h"
 
 int ipc_status;
 message msg;
@@ -101,6 +104,8 @@ void game_set_state(GameState new_state){
 
 int main_menu_init() {
     load_main_menu();
+    load_buttons();
+    init_main_menu_ui();
     init_cursor();
     load_cursor();
 
@@ -112,6 +117,7 @@ int main_menu_init() {
 void main_menu_exit() {
     unload_main_menu();
     unload_cursor();
+    unload_buttons();
 }
 
 int arena_init() {
@@ -155,7 +161,10 @@ int game_tick() {
                         if (draw_main_menu_bg() != OK)
                             return 1;
 
-                        if(draw_cursor() != OK)
+                        if (draw_main_menu_ui() != OK)
+                            return 1;
+
+                        if (draw_cursor() != OK)
                             return 1;
 
                         if (scancode[0] == SCAN_MAKE_SPACE) {
@@ -226,10 +235,15 @@ int game_tick() {
 
                 if (curr_byte == 0) {
                     parse_mouse_packet(mouse_packet, &pp);
-                    printf("mouse stuff %d %d", (int)pp.delta_x, (int)pp.delta_y);
                     update_cursor_position((int16_t)pp.delta_x, (int16_t)pp.delta_y);
+                    position pos = get_cursor_position();
                     if (pp.lb) {
                         press_cursor_lb();
+                        on_button_press(pos.x, pos.y, true);
+                    } else if (release_cursor_lb()) {
+                        int action = on_button_press(pos.x, pos.y, false);
+                        if (action != -1)
+                            handle_button_action(action);
                     }
                 }
             }
@@ -242,4 +256,14 @@ int game_tick() {
     }
 
     return 0;
+}
+
+void handle_button_action(ButtonAction action) {
+    switch(action) {
+        case ACTION_START:
+            game_set_state(PLAYING);
+            break;
+        default:
+            break;
+    }
 }

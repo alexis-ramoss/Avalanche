@@ -2,6 +2,7 @@
 #define _GAME_H_
 
 #include <lcom/lcf.h>
+#include "button_model.h"
 
 #define FPS 30
 
@@ -35,5 +36,7 @@ int arena_init();
 void arena_exit();
 
 int game_tick();
+
+void handle_button_action(ButtonAction action);
 
 #endif /* _GAME_H_ */

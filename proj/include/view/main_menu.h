@@ -7,6 +7,6 @@ void unload_main_menu();
 
 int draw_main_menu_bg();
 
-int init_main_menu();
+int draw_main_menu_ui();
 
 #endif /* _MAIN_MENU_H_ */
