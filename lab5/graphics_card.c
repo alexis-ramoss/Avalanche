@@ -3,8 +3,10 @@
 #include "graphics_card.h"
 
 static char *video_mem;
+static char *draw_mem;
 static vbe_mode_info_t vbe_mode_info;
 static unsigned bytes_per_pixel;
+static uint8_t current_buffer = 0;
 
 int(set_video_mode)(uint16_t mode){
     reg86_t reg;
@@ -38,16 +40,19 @@ int(access_vram_buffer)(uint16_t mode){
 
     /* Grant memory mapping permissions */
     mem_range.mr_base = (phys_bytes)vram_base_addr;
-    mem_range.mr_limit = mem_range.mr_base + vram_size;
+    mem_range.mr_limit = mem_range.mr_base + vram_size * 2;
 
     if (OK != (r = sys_privctl(SELF, SYS_PRIV_ADD_MEM, &mem_range)))
         panic("sys_privctl (ADD_MEM) failed: %d\n", r);
 
     /* Map memory */
-    video_mem = vm_map_phys(SELF, (void *)mem_range.mr_base, vram_size);
+    video_mem = vm_map_phys(SELF, (void *)mem_range.mr_base, vram_size * 2);
 
     if (video_mem == MAP_FAILED)
         panic("couldn't map video memory");
+
+    current_buffer = 0;
+    draw_mem = video_mem + vram_size;
 
     return 0;
 }
@@ -57,7 +62,7 @@ int(vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color){
         return 1;
     }
 
-    memcpy((uint8_t *)video_mem + (y * vbe_mode_info.BytesPerScanLine) +
+    memcpy((uint8_t *)draw_mem + (y * vbe_mode_info.BytesPerScanLine) +
                (x * bytes_per_pixel), 
                &color, bytes_per_pixel);
 
@@ -74,6 +79,35 @@ int(vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color){
     return 0;
 }
 
+int(vg_flip_page)() {
+    reg86_t reg;
+    memset(&reg, 0, sizeof(reg));
+
+    reg.intno = VIDEO_CARD_SERV;
+    reg.ah = AH_VBE;
+    reg.al = AL_SET_DISPLAY_START;
+    reg.bl = BH_SET_DISPLAY_START_SUBFUNCTION; // Set Display Start
+    reg.bh = BL_SET_DISPLAY_START_RESERVED; // Reserved
+    reg.cx = CX_SET_DISPLAY_START_HORIZONTAL_OFFSET_ZERO;    // First Pixel In ScanLine
+
+    if (current_buffer == 0) {
+        reg.dx = vbe_mode_info.YResolution;
+        current_buffer = 1;
+        draw_mem = video_mem;
+    } else {
+        reg.dx = 0;
+        current_buffer = 0;
+        draw_mem = video_mem + (vbe_mode_info.XResolution *
+                                vbe_mode_info.YResolution * bytes_per_pixel);
+    }
+
+    if (sys_int86(&reg) != 0) {
+        return 1;
+    }
+
+    return 0;
+}
+
 int(vg_draw_img_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t* bytes) {
     if(bytes == NULL || x < 0 || y < 0 || width < 0 || height < 0 || x > vbe_mode_info.XResolution || y > vbe_mode_info.YResolution) 
         return 1;
@@ -83,7 +117,7 @@ int(vg_draw_img_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, 
 
     for(int i = 0; i < height && y + i < vbe_mode_info.YResolution; i++) {
 
-        uint8_t *line_ptr = (uint8_t *)video_mem + ((y + i) * vbe_mode_info.BytesPerScanLine) + (x * bytes_per_pixel);
+        uint8_t *line_ptr = (uint8_t *)draw_mem + ((y + i) * vbe_mode_info.BytesPerScanLine) + (x * bytes_per_pixel);
 
         memcpy(line_ptr, bytes + (i * width * bytes_per_pixel),
                length * bytes_per_pixel);

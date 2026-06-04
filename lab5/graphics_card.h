@@ -11,6 +11,11 @@
 #define AL_GET_VBE_CONTROLLER 0x00
 #define AL_SET_TEXT_MODE 0x03
 
+#define AL_SET_DISPLAY_START 0x07
+#define BH_SET_DISPLAY_START_SUBFUNCTION 0x00
+#define BL_SET_DISPLAY_START_RESERVED 0x00
+#define CX_SET_DISPLAY_START_HORIZONTAL_OFFSET_ZERO 0x00
+
 #define VIDEO_CARD_SERV 0x10
 
 #define VBE_MODE_INDEXED 0x105
@@ -23,6 +28,8 @@ int(access_vram_buffer)(uint16_t mode);
 int(vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color);
 
 int(vg_draw_hline)(uint16_t x, uint16_t y, uint16_t len, uint32_t color);
+
+int(vg_flip_page)();
 
 int(vg_draw_img)(uint16_t x, uint16_t y, xpm_image_t pixmap);
 
