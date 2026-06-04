@@ -154,6 +154,7 @@ int game_tick() {
                     switch (state) {
                     case MAIN_MENU:
                         if (state_change) {
+                            scancode[0] = 0;
                             if (main_menu_init() != OK)
                                 return 1;
                         }
@@ -182,6 +183,7 @@ int game_tick() {
 
                     case PLAYING:
                         if (state_change) {
+                            scancode[0] = 0;
                             if (arena_init() != OK)
                                 return 1;
                         }
