@@ -12,6 +12,8 @@
 #define HERO_STOP_THRESHOLD 0.1f
 #define HERO_SPRITE_NUM 3
 
+#define WEAPON_MAX_HEIGHT 400
+
 #define ANIMATION_SPEED 14
 
 typedef struct {
@@ -19,6 +21,7 @@ typedef struct {
     float vx, vy;
     float ax, ay;
     bool weapon_fired;
+    int weapon_offset;
     int sprite_num;
     int animation_timer;
     bool flipped;
@@ -28,6 +31,10 @@ typedef struct {
 void hero_init(float x, float y);
 
 hero_t *get_hero();
+
+int get_weapon_offset();
+
+void set_weapon_offset(int offset);
 
 void hero_set_accelaration(float ax, float ay);
 
