@@ -4,6 +4,7 @@
 #include "kbd.h"
 #include "utils.h"
 #include "graphics_card.h"
+#include "mouse.h"
 
 #include "game.h"
 #include "main_menu.h"
@@ -12,18 +13,30 @@
 #include "hero_model.h"
 #include "hero_control.h"
 #include "kbd_scancodes.h"
+#include "cursor_model.h"
+#include "cursor_view.h"
+#include "button_view.h"
+#include "main_menu_ui.h"
+#include "button_model.h"
 
 int ipc_status;
 message msg;
 int r;
 
 uint8_t timer_bit_no;
+uint8_t mouse_bit_no;
 uint8_t kbd_bit_no;
+
 
 GameState state;
 bool state_change;
 
 uint8_t scancode[2];
+
+uint8_t mouse_packet[3];
+uint8_t curr_byte = 0;
+
+
 
 int game_init() {
     if (access_vram_buffer(VBE_MODE_8_8_8) != OK) {
@@ -42,6 +55,14 @@ int game_init() {
         return 1;
     }
 
+    if (mouse_enable_data_reporting_mine() != 0) {
+        return 1;
+    }
+
+    if ((r = mouse_subscribe_int(&mouse_bit_no)) != 0) {
+        return 1;
+    }
+
     state = MAIN_MENU;
     state_change = true;
 
@@ -53,8 +74,18 @@ int game_exit() {
         return 1;
     }
 
-    if ((r = timer_unsubscribe_int()) != OK)
+    if ((r = timer_unsubscribe_int()) != OK) {
         return 1;
+
+    }
+
+    if ((r = mouse_unsubscribe_int()) != 0) {
+        return 1;
+    }
+
+    if (mouse_disable_data_reporting() != 0) {
+        return 1;
+    }
 
     if ((r = kbd_unsubscribe_int()) != OK)
         return 1;
@@ -73,6 +104,10 @@ void game_set_state(GameState new_state){
 
 int main_menu_init() {
     load_main_menu();
+    load_buttons();
+    init_main_menu_ui();
+    init_cursor();
+    load_cursor();
 
     state_change = false;
 
@@ -81,6 +116,8 @@ int main_menu_init() {
 
 void main_menu_exit() {
     unload_main_menu();
+    unload_cursor();
+    unload_buttons();
 }
 
 int arena_init() {
@@ -101,86 +138,132 @@ void arena_exit() {
     unload_weapon();
 }
 
-    int game_tick() {
+int game_tick() {
         /* Get a request message. */
-        if ((r = driver_receive(ANY, &msg, &ipc_status)) != OK) {
-            return 1;
-        }
-        if (is_ipc_notify(ipc_status)) { /* received notification */
-            switch (_ENDPOINT_P(msg.m_source)) {
-            case HARDWARE: /* hardware interrupt notification */
-                if (msg.m_notify.interrupts &
-                    BIT(timer_bit_no)) { /* subscribed interrupt */
-                                         /* process it */
-                    timer_int_handler();
-                    if (get_int_counter() % (sys_hz() / FPS) == 0) {
-                        switch (state) {
-                        case MAIN_MENU:
-                            if (state_change) {
-                                if (main_menu_init() != OK)
-                                    return 1;
-                            }
-
-                            if (draw_main_menu_bg() != OK)
-                                return 1;
-
-                            if (scancode[0] == SCAN_MAKE_SPACE) {
-                                main_menu_exit();
-                                game_set_state(PLAYING);
-                            } else if (scancode[0] == SCAN_MAKE_ESC) {
-                                main_menu_exit();
-                                game_set_state(EXIT);
-                            }
-                            break;
-
-                        case PLAYING:
-                            if (state_change) {
-                                if (arena_init() != OK)
-                                    return 1;
-                            }
-
-                            if (draw_arena() != OK)
-                                return 1;
-
-                            hero_action(scancode[0]);
-
-                            if (draw_hero(get_hero()->x, get_hero()->y,
-                                          get_hero()->sprite_num,
-                                          get_hero()->flipped) != OK)
-                                return 1;
-
-                            if (get_hero()->weapon_fired) {
-                                if (draw_weapon(get_hero()->x + HERO_WIDTH / 2,
-                                                get_hero()->y - 400) != OK)
-                                    return 1;
-                            }
-
-                            if (scancode[0] == SCAN_BREAK_ESC) {
-                                arena_exit();
-                                game_set_state(MAIN_MENU);
-                            }
-                            break;
-
-                        default:
-                            break;
-                        }
-                    }
-                }
-
-                if (msg.m_notify.interrupts & BIT(kbd_bit_no)) {
-                    kbc_ih();
-
-                    if (get_scancode_ready()) {
-                        scancode[0] = get_scancode();
-                    }
-                }
-                break;
-            default:
-                break; /* no other notifications expected: do nothing */
-            }
-        } else { /* received a standard message, not a notification */
-            /* no standard messages expected: do nothing */
-        }
-
-        return 0;
+    if ((r = driver_receive(ANY, &msg, &ipc_status)) != OK) {
+        return 1;
     }
+    if (is_ipc_notify(ipc_status)) { /* received notification */
+        switch (_ENDPOINT_P(msg.m_source)) {
+        case HARDWARE: /* hardware interrupt notification */
+            if (msg.m_notify.interrupts &
+                BIT(timer_bit_no)) { /* subscribed interrupt */
+                                     /* process it */
+                timer_int_handler();
+                if (get_int_counter() % (sys_hz() / FPS) == 0) {
+                    switch (state) {
+                    case MAIN_MENU:
+                        if (state_change) {
+                            if (main_menu_init() != OK)
+                                return 1;
+                        }
+
+                        if (draw_main_menu_bg() != OK)
+                            return 1;
+
+                        if (draw_main_menu_ui() != OK)
+                            return 1;
+
+                        if (draw_cursor() != OK)
+                            return 1;
+
+                        if (scancode[0] == SCAN_MAKE_SPACE) {
+                            main_menu_exit();
+                            game_set_state(PLAYING);
+                        } else if (scancode[0] == SCAN_MAKE_ESC) {
+                            main_menu_exit();
+                            game_set_state(EXIT);
+                        }
+                        break;
+
+                    case PLAYING:
+                        if (state_change) {
+                            if (arena_init() != OK)
+                                return 1;
+                        }
+
+                        if (draw_arena() != OK)
+                            return 1;
+
+                        hero_action(scancode[0]);
+
+                        if (draw_hero(get_hero()->x, get_hero()->y,
+                                      get_hero()->sprite_num,
+                                      get_hero()->flipped) != OK)
+                            return 1;
+
+                        if (get_hero()->weapon_fired) {
+                            if (draw_weapon(get_hero()->x + HERO_WIDTH / 2,
+                                            get_hero()->y - 400) != OK)
+                                return 1;
+                        }
+
+                        if (scancode[0] == SCAN_BREAK_ESC) {
+                            arena_exit();
+                            game_set_state(MAIN_MENU);
+                        }
+                        break;
+
+                    default:
+                        break;
+                    }
+                }
+            }
+
+            if (msg.m_notify.interrupts & BIT(kbd_bit_no)) {
+                kbc_ih();
+
+                if (get_scancode_ready()) {
+                    scancode[0] = get_scancode();
+                }
+            }
+
+            if (msg.m_notify.interrupts &
+                BIT(mouse_bit_no)) { /* subscribed interrupt */
+                mouse_ih();
+                uint8_t data = get_mouse_packet();
+                    
+                if (!is_valid_data() 
+                || (curr_byte == 0 && !(data & BIT(3)))) { // Synchronize byte number
+                    break;
+                }
+
+                mouse_packet[curr_byte++] = data;
+                curr_byte %= 3;
+
+                struct packet pp;
+
+                if (curr_byte == 0) {
+                    parse_mouse_packet(mouse_packet, &pp);
+                    update_cursor_position((int16_t)pp.delta_x, (int16_t)pp.delta_y);
+                    position pos = get_cursor_position();
+                    if (pp.lb) {
+                        press_cursor_lb();
+                        on_button_press(pos.x, pos.y, true);
+                    } else if (release_cursor_lb()) {
+                        int action = on_button_press(pos.x, pos.y, false);
+                        if (action != -1)
+                            handle_button_action(action);
+                    }
+                }
+            }
+            break;
+        default:
+            break; /* no other notifications expected: do nothing */
+        }
+    } else { /* received a standard message, not a notification */
+        /* no standard messages expected: do nothing */
+    }
+
+    return 0;
+}
+
+void handle_button_action(ButtonAction action) {
+    switch(action) {
+        case ACTION_START:
+            game_set_state(PLAYING);
+            break;
+        default:
+            break;
+    }
+}

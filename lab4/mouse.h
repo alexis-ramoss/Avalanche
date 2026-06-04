@@ -46,7 +46,7 @@
 #define MOUSE_Y_OVF BIT(7)
 
 #define MAX_TRIES 20
-#define DELAY_US 10000
+#define DELAY_US 20000
 
 uint8_t(get_mouse_packet)();
 bool(is_valid_data)();
