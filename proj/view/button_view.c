@@ -33,7 +33,7 @@ int draw_button(button* button) {
     }
 
     position pos = get_position(button);
-    if (vg_draw_sprite(pos.x - img.width / 2 , pos.y + img.height / 2, img) != OK) {
+    if (vg_draw_sprite(pos.x - img.width / 2 , pos.y - img.height / 2, img) != OK) {
         return 1;
     }
     return 0;
