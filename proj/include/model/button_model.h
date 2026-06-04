@@ -1,5 +1,5 @@
-#ifndef _BUTTON_H_
-#define _BUTTON_H_
+#ifndef _BUTTON_MODEL_H_
+#define _BUTTON_MODEL_H_
 
 #include "position.h"
 
@@ -11,11 +11,13 @@ typedef enum {
     SETTINGS,
 } ButtonAction;
 
-int init_button(button* button, position pos, xpm_image_t* img, ButtonAction action);
+int init_button(button* button, position pos, uint16_t width, uint16_t height, ButtonAction action);
 
 ButtonAction get_button_action(button* button);
 
-xpm_image_t* get_button_img(button* button);
+uint16_t get_width(button* button);
+
+uint16_t get_height(button* button);
 
 position get_position(button* button);
 
@@ -25,4 +27,5 @@ void press_putton(button* button);
 
 bool release_button(button* button);
 
-#endif /* _BUTTON_H_ */
+
+#endif /* _BUTTON_MODEL_H_ */

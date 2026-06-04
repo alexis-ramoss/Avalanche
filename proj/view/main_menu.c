@@ -7,7 +7,7 @@
 
 static xpm_image_t* bg_img;
 
-int init_main_menu() {
+int load_main_menu() {
     xpm_image_t img;
 
     uint8_t *pixmap = xpm_load((xpm_map_t)snowy_mountains_xpm, XPM_8_8_8, &img);
