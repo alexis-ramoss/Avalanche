@@ -3,6 +3,14 @@
 
 #include <lcom/lcf.h>
 
+#define FPS 30
+
+#define H_RES 800
+#define V_RES 600
+
+#define MIDDLE_SCREEN_X 400
+#define GROUND_LEVEL_HEIGHT 540
+
 typedef enum {
     MAIN_MENU,
     PLAYING,
@@ -15,6 +23,16 @@ int game_init();
 int game_exit();
 
 GameState game_get_state();
+
+void game_set_state(GameState new_state);
+
+int main_menu_init();
+
+void main_menu_exit();
+
+int arena_init();
+
+void arena_exit();
 
 int game_tick();
 

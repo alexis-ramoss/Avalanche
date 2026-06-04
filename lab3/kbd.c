@@ -69,9 +69,6 @@ void(kbc_ih)() {
         }
 
         scancode_ready = true;
-        
-        bool make = (data & KBC_MAKE_OR_BREAK) ? false : true;
-        kbd_print_scancode(make, scancode_curr_pos, &data);
 
         scancode_curr_pos = 0;
     }

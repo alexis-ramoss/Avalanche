@@ -1,0 +1,60 @@
+#include <lcom/lcf.h>
+
+#include "timer.h"
+
+#include "hero_control.h"
+#include "hero_model.h"
+#include "game.h"
+#include "kbd_scancodes.h"
+
+static bool is_key_A_pressed = false;
+static bool is_key_D_pressed = false;
+static int weapon_fire_start = 0;
+
+
+void hero_action(uint8_t scancode){
+    if (get_hero()->weapon_fired) {
+        if (get_int_counter() - weapon_fire_start > (int)(sys_hz() / 2)) {
+            hero_set_weapon_fired(false);
+        }
+    }
+
+    switch (scancode) {
+    case SCAN_MAKE_D:
+        is_key_D_pressed = true;
+        break;
+    case SCAN_MAKE_A:
+        is_key_A_pressed = true;
+        break;
+    case SCAN_BREAK_D:
+        is_key_D_pressed = false;
+        break;
+    case SCAN_BREAK_A:
+        is_key_A_pressed = false;
+        break;
+    case SCAN_MAKE_SPACE:
+        fire_weapon();
+        break;
+    default:
+        break;
+    }
+
+    hero_control_process_movement();
+
+    hero_update_physics();
+}
+
+void hero_control_process_movement() {
+    if (is_key_A_pressed && !is_key_D_pressed) {
+        hero_set_accelaration(-HERO_ACCELERATION, 0.0f);
+    } else if (is_key_D_pressed && !is_key_A_pressed) {
+        hero_set_accelaration(HERO_ACCELERATION, 0.0f);
+    } else {
+        hero_set_accelaration(0.0f, 0.0f);
+    }
+}
+
+void fire_weapon() {
+    weapon_fire_start = get_int_counter();
+    hero_set_weapon_fired(true);
+}

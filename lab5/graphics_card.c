@@ -54,13 +54,12 @@ int(access_vram_buffer)(uint16_t mode){
 
 int(vg_draw_pixel)(uint16_t x, uint16_t y, uint32_t color){
     if (x >= vbe_mode_info.XResolution || y >= vbe_mode_info.YResolution) {
-        printf("out of bounds\n");
         return 1;
     }
 
-    uint8_t *pixel_ptr = (uint8_t *)video_mem + (y * vbe_mode_info.BytesPerScanLine) + (x * bytes_per_pixel);
-
-    memcpy(pixel_ptr, &color, bytes_per_pixel);
+    memcpy((uint8_t *)video_mem + (y * vbe_mode_info.BytesPerScanLine) +
+               (x * bytes_per_pixel), 
+               &color, bytes_per_pixel);
 
     return 0;
 }
@@ -85,6 +84,7 @@ int(vg_draw_img_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, 
     for(int i = 0; i < height && y + i < vbe_mode_info.YResolution; i++) {
 
         uint8_t *line_ptr = (uint8_t *)video_mem + ((y + i) * vbe_mode_info.BytesPerScanLine) + (x * bytes_per_pixel);
+
         memcpy(line_ptr, bytes + (i * width * bytes_per_pixel),
                length * bytes_per_pixel);
     }
@@ -95,3 +95,64 @@ int(vg_draw_img)(uint16_t x, uint16_t y, xpm_image_t pixmap) {
     return vg_draw_img_bytes(x, y, pixmap.width, pixmap.height, pixmap.bytes);
 }
 
+int(vg_draw_sprite)(uint16_t x, uint16_t y, xpm_image_t pixmap) {
+    return vg_draw_sprite_bytes(x, y, pixmap.width, pixmap.height, pixmap.bytes);
+}
+
+int(vg_draw_sprite_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t* bytes) {
+    if (bytes == NULL)
+        return 1;
+
+    // get the transparency color for the xpm 8 8 8 mode
+    uint32_t transparent = xpm_transparency_color(XPM_8_8_8);
+
+    for (uint16_t i = 0; i < height; i++) {
+        if (y + i >= vbe_mode_info.YResolution) break; // Vertical clipping
+        for (uint16_t j = 0; j < width; j++) {
+            if (x + j >= vbe_mode_info.XResolution) break; // Horizontal clipping
+
+            uint32_t color = 0;
+            memcpy(&color, bytes + (i * width + j) * bytes_per_pixel, bytes_per_pixel);
+
+            if (color != transparent) {
+                if (vg_draw_pixel(x + j, y + i, color) != OK) return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+int(vg_draw_sprite_flipped)(uint16_t x, uint16_t y, xpm_image_t pixmap) {
+    return vg_draw_sprite_bytes_flipped(x, y, pixmap.width, pixmap.height,
+                                pixmap.bytes);
+}
+
+int(vg_draw_sprite_bytes_flipped)(uint16_t x, uint16_t y, uint16_t width,
+                          uint16_t height, uint8_t *bytes) {
+    if (bytes == NULL)
+        return 1;
+
+    // get the transparency color for the xpm 8 8 8 mode
+    uint32_t transparent = xpm_transparency_color(XPM_8_8_8);
+
+    uint32_t color = 0;
+
+    for (uint16_t i = 0; i < height; i++) {
+        if (y + i >= vbe_mode_info.YResolution)
+            break; // Vertical clipping
+        for (uint16_t j = 0; j < width; j++) {
+            if (x + j >= vbe_mode_info.XResolution)
+                break; // Horizontal clipping
+
+            color = 0;
+            memcpy(&color, bytes + (i * width + (width - 1 - j)) * bytes_per_pixel,
+                   bytes_per_pixel);
+
+            if (color != transparent) {
+                if (vg_draw_pixel(x + j, y + i, color) != OK)
+                    return 1;
+            }
+        }
+    }
+    return 0;
+}

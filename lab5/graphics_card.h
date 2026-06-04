@@ -28,6 +28,12 @@ int(vg_draw_img)(uint16_t x, uint16_t y, xpm_image_t pixmap);
 
 int(vg_draw_img_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t* bytes);
 
+int(vg_draw_sprite)(uint16_t x, uint16_t y, xpm_image_t pixmap);
 
+int(vg_draw_sprite_bytes)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t* bytes);
+
+int(vg_draw_sprite_flipped)(uint16_t x, uint16_t y, xpm_image_t pixmap);
+
+int(vg_draw_sprite_bytes_flipped)(uint16_t x, uint16_t y, uint16_t width, uint16_t height, uint8_t* bytes);
 
 #endif /* _GRAPHICS_CARD_H_ */
