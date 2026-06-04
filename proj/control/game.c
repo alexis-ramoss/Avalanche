@@ -167,6 +167,8 @@ int game_tick() {
                         if (draw_cursor() != OK)
                             return 1;
 
+                        vg_flip_page();
+
                         if (scancode[0] == SCAN_BREAK_SPACE) {
                             main_menu_exit();
                             game_set_state(PLAYING);
@@ -202,6 +204,8 @@ int game_tick() {
                                             offset) != OK)
                                 return 1;
                         }
+
+                        vg_flip_page();
 
                         if (scancode[0] == SCAN_BREAK_ESC) {
                             arena_exit();
