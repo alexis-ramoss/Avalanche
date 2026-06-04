@@ -14,9 +14,17 @@ static int weapon_fire_start = 0;
 
 void hero_action(uint8_t scancode){
     if (get_hero()->weapon_fired) {
-        if (get_int_counter() - weapon_fire_start > (int)(sys_hz() / 2)) {
+        int elapsed = get_int_counter() - weapon_fire_start;
+        int total = (int)(sys_hz() / 2);
+
+        if (elapsed > total) {
             hero_set_weapon_fired(false);
+            get_hero()->weapon_offset = 0;
+        } else {
+            get_hero()->weapon_offset = (WEAPON_MAX_HEIGHT * elapsed) / total;
         }
+    } else {
+        get_hero()->weapon_offset = 0;
     }
 
     switch (scancode) {
@@ -33,7 +41,9 @@ void hero_action(uint8_t scancode){
         is_key_A_pressed = false;
         break;
     case SCAN_MAKE_SPACE:
-        fire_weapon();
+        if (!get_hero()->weapon_fired) {
+            fire_weapon();
+        }
         break;
     default:
         break;
@@ -57,4 +67,5 @@ void hero_control_process_movement() {
 void fire_weapon() {
     weapon_fire_start = get_int_counter();
     hero_set_weapon_fired(true);
+    get_hero()->weapon_offset = 0;
 }

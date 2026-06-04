@@ -13,6 +13,6 @@ void unload_weapon();
 
 int draw_hero(int x, int y, char sprite_num, bool flipped);
 
-int draw_weapon(int x, int y);
+int draw_weapon(int x, int y, int height);
 
 #endif //_HERO_VIEW_H_

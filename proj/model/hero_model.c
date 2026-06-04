@@ -15,6 +15,7 @@ void hero_init(float x, float y) {
     hero.ax = 0.0f;
     hero.ay = 0.0f;
     hero.weapon_fired = false;
+    hero.weapon_offset = 0;
     hero.sprite_num = 1;
     hero.animation_timer = 0;
     hero.flipped = false;
@@ -23,6 +24,10 @@ void hero_init(float x, float y) {
 hero_t* get_hero() {
     return &hero;
 }
+
+int get_weapon_offset() { return get_hero()->weapon_offset; }
+
+void set_weapon_offset(int offset) { get_hero()->weapon_offset = offset; }
 
 void hero_set_accelaration(float ax, float ay){
     hero.ax = ax;

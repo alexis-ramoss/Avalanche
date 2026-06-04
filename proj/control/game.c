@@ -150,8 +150,9 @@ void arena_exit() {
                                 return 1;
 
                             if (get_hero()->weapon_fired) {
+                                int offset = get_weapon_offset();
                                 if (draw_weapon(get_hero()->x + HERO_WIDTH / 2,
-                                                get_hero()->y - 400) != OK)
+                                                get_hero()->y + HERO_HEIGHT / 2 - offset, offset) != OK)
                                     return 1;
                             }
 

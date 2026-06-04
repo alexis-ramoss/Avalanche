@@ -73,10 +73,16 @@ int draw_hero(int x, int y, char sprite_num, bool flipped) {
     return 0;
 }
 
-int draw_weapon(int x, int y) {
-    if (vg_draw_sprite(x, y, img_weapon) != OK) {
+int draw_weapon(int x, int y, int height) {
+    int original_height = img_weapon.height;
+    if (height < original_height) img_weapon.height = height;
+
+    int r = vg_draw_sprite(x, y, img_weapon);
+
+    img_weapon.height = original_height;
+
+    if (r != OK) {
         return 1;
     }
-
     return 0;
 }
