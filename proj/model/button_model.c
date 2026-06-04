@@ -31,7 +31,7 @@ bool is_collision(button* button, uint16_t x, uint16_t y) {
     return x >= left && x <= right && y >= top && y <= bottom;
 }
 
-void press_putton(button* button) {
+void press_button(button* button) {
     button->isPressed = true;
 }
 
