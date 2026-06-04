@@ -12,6 +12,7 @@ typedef enum {
 typedef struct button {
     uint16_t width, height;
     bool isPressed;
+    bool isHovered;
     ButtonAction action;
     position pos;
 } button;
@@ -28,7 +29,7 @@ position get_position(button* button);
 
 bool is_collision(button* button, uint16_t x, uint16_t y);
 
-void press_putton(button* button);
+void press_button(button* button);
 
 bool release_button(button* button);
 

@@ -103,12 +103,13 @@ void game_set_state(GameState new_state){
 }
 
 int main_menu_init() {
-    load_main_menu();
-    load_buttons();
-    init_main_menu_ui();
-    init_cursor();
-    load_cursor();
 
+    if (load_main_menu() != OK) return 1;
+    if (load_buttons() != OK) return 1;
+    if (init_main_menu_ui() != OK) return 1;
+    if (init_cursor() != OK) return 1;
+    if (load_cursor() != OK) return 1;
+    
     state_change = false;
 
     return 0;
@@ -242,14 +243,19 @@ int game_tick() {
                     parse_mouse_packet(mouse_packet, &pp);
                     update_cursor_position((int16_t)pp.delta_x, (int16_t)pp.delta_y);
                     position pos = get_cursor_position();
+                    
                     if (pp.lb) {
-                        press_cursor_lb();
-                        on_button_press(pos.x, pos.y, true);
+                        if(press_cursor_lb()) {
+                            on_button_press(pos.x, pos.y, true);
+                            break;
+                        }
                     } else if (release_cursor_lb()) {
                         int action = on_button_press(pos.x, pos.y, false);
                         if (action != -1)
                             handle_button_action(action);
                     }
+
+                    update_button_hover(pos.x, pos.y);
                 }
             }
             break;
@@ -268,6 +274,10 @@ void handle_button_action(ButtonAction action) {
         case ACTION_START:
             main_menu_exit();
             game_set_state(PLAYING);
+            break;
+        case ACTION_EXIT:
+            main_menu_exit();
+            game_set_state(EXIT);
             break;
         default:
             break;

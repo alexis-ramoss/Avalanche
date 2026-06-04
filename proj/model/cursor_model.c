@@ -1,7 +1,6 @@
 #include <lcom/lcf.h>
 #include "cursor_model.h"
 #include "position.h"
-#include "assets/cursor.xpm"
 #include "graphics_card.h"
 #include "game.h"
 
@@ -40,8 +39,13 @@ void update_cursor_position(int16_t delta_x, int16_t delta_y) {
     instance.pos.x = (uint16_t)x;
     instance.pos.y = (uint16_t)y;
 }
-void press_cursor_lb() {
+
+bool press_cursor_lb() {
+    if (instance.isLbPressed) {
+        return false;
+    }
     instance.isLbPressed = true;
+    return true;
 }
 
 bool release_cursor_lb() {

@@ -1,5 +1,5 @@
 /* XPM */
-static char * cursor_xpm[] = {
+static char * cursor_large_xpm[] = {
 "26 42 4 1",
 " 	c None",
 ".	c #000000",

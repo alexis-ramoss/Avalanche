@@ -4,7 +4,7 @@
 
 static button buttons[MAIN_MENU_BUTTON_COUNT];
 
-static uint8_t btn_count = 0;
+static size_t btn_count = 0;
 
 int add_button(position pos, uint16_t width, uint16_t height, ButtonAction action) {
     return init_button(&buttons[btn_count++], pos, width, height, action);
@@ -13,26 +13,38 @@ int add_button(position pos, uint16_t width, uint16_t height, ButtonAction actio
 int init_main_menu_ui() {
     btn_count = 0;
     int r = 0;
-    r |= add_button((position) {400, 300}, 100, 40, ACTION_START);
+    r |= add_button((position) {400, 280}, 300, 100, ACTION_START);
+    r |= add_button((position) {400, 385}, 300, 100, ACTION_SETTINGS);
+    r |= add_button((position) {400, 490}, 300, 100, ACTION_EXIT);
     return r;
 }
 
 int on_button_press(uint16_t x, uint16_t y, bool is_pressed) {
-    for(size_t i = 0; i < MAIN_MENU_BUTTON_COUNT; i++) {
-        button* ptr = &buttons[i];
+    int action = -1;
 
-        if (!is_collision(ptr, x, y))
-            continue;
+    for (size_t i = 0; i < btn_count; i++) {
+        button *ptr = &buttons[i];
+        bool colliding = is_collision(ptr, x, y);
 
-        if (is_pressed) { // press
-            press_putton(ptr);
-            break;
-        } else if (release_button(ptr)) { // release
-            return get_button_action(ptr);
+        if (is_pressed) {
+            if (colliding) {
+                press_button(ptr);
+            }
+
+        } else if (release_button(ptr) && colliding) {
+                action = get_button_action(ptr);
         }
     }
 
-    return -1;
+    return action;
+}
+
+void update_button_hover(uint16_t x, uint16_t y) {
+    for (size_t i = 0; i < btn_count; i++) {
+        buttons[i].isHovered = is_collision(&buttons[i], x, y);
+    }
 }
 
 button* get_main_menu_buttons() { return buttons; }
+
+size_t get_main_menu_button_count() { return btn_count; }

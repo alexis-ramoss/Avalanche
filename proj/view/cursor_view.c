@@ -1,6 +1,7 @@
 #include <lcom/lcf.h>
 #include "graphics_card.h"
-#include "assets/cursor.xpm"
+#include "assets/cursor_large.xpm"
+#include "assets/cursor_small.xpm"
 #include "cursor_view.h"
 #include "cursor_model.h"
 
@@ -8,7 +9,7 @@
 static xpm_image_t img_cursor;
 
 int load_cursor() {
-    uint8_t *pixmap = xpm_load((xpm_map_t)cursor_xpm, XPM_8_8_8, &img_cursor);
+    uint8_t *pixmap = xpm_load((xpm_map_t)cursor_small_xpm, XPM_8_8_8, &img_cursor);
 
     if (pixmap == NULL) {
         return 1;
