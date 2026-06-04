@@ -11,8 +11,9 @@ int add_button(position pos, uint16_t width, uint16_t height, ButtonAction actio
 }
 
 int init_main_menu_ui() {
+    btn_count = 0;
     int r = 0;
-    r |= add_button((position) {400, 300}, 200, 80, ACTION_START);
+    r |= add_button((position) {400, 300}, 200, 40, ACTION_START);
     return r;
 }
 

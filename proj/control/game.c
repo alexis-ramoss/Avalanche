@@ -167,12 +167,14 @@ int game_tick() {
                         if (draw_cursor() != OK)
                             return 1;
 
-                        if (scancode[0] == SCAN_MAKE_SPACE) {
+                        if (scancode[0] == SCAN_BREAK_SPACE) {
                             main_menu_exit();
                             game_set_state(PLAYING);
-                        } else if (scancode[0] == SCAN_MAKE_ESC) {
+                            scancode[0] = 0;
+                        } else if (scancode[0] == SCAN_BREAK_ESC) {
                             main_menu_exit();
                             game_set_state(EXIT);
+                            scancode[0] = 0;
                         }
                         break;
 
@@ -201,6 +203,7 @@ int game_tick() {
                         if (scancode[0] == SCAN_BREAK_ESC) {
                             arena_exit();
                             game_set_state(MAIN_MENU);
+                            scancode[0] = 0;
                         }
                         break;
 
@@ -261,6 +264,7 @@ int game_tick() {
 void handle_button_action(ButtonAction action) {
     switch(action) {
         case ACTION_START:
+            main_menu_exit();
             game_set_state(PLAYING);
             break;
         default:
