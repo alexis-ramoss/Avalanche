@@ -19,6 +19,7 @@
 #include "main_menu_ui.h"
 #include "button_model.h"
 #include "snowball_model.h"
+#include "snowball_view.h"
 
 int ipc_status;
 message msg;
@@ -209,6 +210,9 @@ int game_tick() {
                                 set_weapon_offset(0);
                             }
                         }
+
+                        if (draw_snowballs() != OK)
+                            return 1;
 
                         if (draw_hero(get_hero()->x, get_hero()->y,
                                       get_hero()->sprite_num,
