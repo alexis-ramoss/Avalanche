@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define HERO_WIDTH 60
+#define HERO_WIDTH 70
 #define HERO_HEIGHT 80
 #define HERO_MAX_SPEED 5.0f
 #define HERO_ACCELERATION 0.5f
@@ -13,6 +13,7 @@
 #define HERO_SPRITE_NUM 3
 
 #define WEAPON_MAX_HEIGHT 400
+#define WEAPON_WIDTH 10
 
 #define ANIMATION_SPEED 14
 

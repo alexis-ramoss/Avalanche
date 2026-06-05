@@ -211,11 +211,17 @@ int game_tick() {
                             return 1;
 
                         if (get_hero()->weapon_fired) {
-                            int offset = get_hero()->weapon_offset;
-                            if (draw_weapon(get_hero()->x + HERO_WIDTH / 2,
+                            int Yoffset = get_hero()->weapon_offset;
+                            int Xoffset = HERO_WIDTH/2 + WEAPON_WIDTH*2 - 15;
+
+                            if (!get_hero()->flipped) {
+                                Xoffset = -Xoffset + WEAPON_WIDTH*2;
+                            }
+
+                            if (draw_weapon(get_hero()->x + Xoffset,
                                             get_hero()->y + HERO_HEIGHT / 2 -
-                                                offset,
-                                            offset) != OK)
+                                                Yoffset + 8,
+                                            Yoffset) != OK)
                                 return 1;
                         }
 
