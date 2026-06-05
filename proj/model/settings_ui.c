@@ -34,7 +34,7 @@ int add_setting(const char* title, const char** options, uint8_t count, uint8_t 
 int init_settings_ui() {
     btn_count = 0;
     int r = 0;
-    r |= init_text_button(&back_button, "BACK", 0x00ff0000, (position) {400, 420}, 32, ACTION_BACK);
+    r |= init_text_button(&back_button, "BACK", 0x2F4A6D, (position) {400, 420}, 32, ACTION_BACK);
 
     r |= add_setting("FRAMERATE", fps_options, 2, get_fps() == 30 ? 0 : 1, (position) {200, 250}, 300, 16, ACTION_FPS);
     r |= add_setting("DIFFICULTY", difficulty_options, 3, get_difficulty(),(position) {200, 300}, 300, 16, ACTION_DIFFICULTY);

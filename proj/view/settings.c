@@ -50,7 +50,7 @@ int draw_settings_bg(){
 int draw_settings_ui() {
     uint16_t margin = 30;
 
-    if(draw_text_centered("SETTINGS", H_RES / 2, V_RES / 2 - bg_img.height / 2 + margin, LARGE_FONT_W, 0x0000ff00)) {
+    if(draw_text_centered("SETTINGS", H_RES / 2, V_RES / 2 - bg_img.height / 2 + margin, LARGE_FONT_W, 0x2F4A6D)) {
         return 1;
     }
 
