@@ -219,15 +219,15 @@ int game_tick() {
                         }
 
                         if (get_hero()->weapon_fired) {
-                            int offset = get_weapon_offset();
+                            int offset = get_hero()->weapon_offset;
                             int harpoon_x = get_hero()->x + HERO_WIDTH / 2;
                             int harpoon_top = get_hero()->y + HERO_HEIGHT / 2 - offset;
                             int harpoon_bottom = get_hero()->y + HERO_HEIGHT / 2;
 
                             if (snowballs_hit_by_harpoon(harpoon_x, harpoon_top,
                                                          harpoon_bottom)) {
-                                hero_set_weapon_fired(false);
-                                set_weapon_offset(0);
+                                get_hero()->weapon_fired = false;
+                                get_hero()->weapon_offset = 0;
                             }
                         }
 
