@@ -18,6 +18,7 @@
 #include "button_view.h"
 #include "main_menu_ui.h"
 #include "button_model.h"
+#include "snowball_model.h"
 
 int ipc_status;
 message msg;
@@ -129,6 +130,7 @@ int arena_init() {
     state_change = false;
 
     hero_init(MIDDLE_SCREEN_X - HERO_WIDTH/2, GROUND_LEVEL_HEIGHT - HERO_HEIGHT);
+    snowballs_init();
 
     return 0;
 }
@@ -193,6 +195,20 @@ int game_tick() {
                             return 1;
 
                         hero_action(scancode[0]);
+                        snowballs_update();
+
+                        if (get_hero()->weapon_fired) {
+                            int offset = get_weapon_offset();
+                            int harpoon_x = get_hero()->x + HERO_WIDTH / 2;
+                            int harpoon_top = get_hero()->y + HERO_HEIGHT / 2 - offset;
+                            int harpoon_bottom = get_hero()->y + HERO_HEIGHT / 2;
+
+                            if (snowballs_hit_by_harpoon(harpoon_x, harpoon_top,
+                                                         harpoon_bottom)) {
+                                hero_set_weapon_fired(false);
+                                set_weapon_offset(0);
+                            }
+                        }
 
                         if (draw_hero(get_hero()->x, get_hero()->y,
                                       get_hero()->sprite_num,
