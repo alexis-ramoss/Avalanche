@@ -4,7 +4,7 @@
 #include "setting_model.h"
 #include "position.h"
 
-int init_setting(setting* setting, const char* title, const char** options, uint8_t count, 
+int init_setting(setting* setting, const char* title, const char** options, uint8_t count, uint8_t selected, 
                  position pos, uint16_t width, uint16_t height, ButtonAction action) {
 
     if (setting == NULL) {
@@ -13,7 +13,7 @@ int init_setting(setting* setting, const char* title, const char** options, uint
     setting->title = title;
     setting->options = options;
     setting->option_count = count;
-    setting->selected = 0;
+    setting->selected = selected;
     setting->pos = pos;
     setting->action = action;
     setting->height = height;

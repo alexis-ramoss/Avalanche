@@ -12,6 +12,8 @@ struct cursor {
 static cursor instance;
 
 int init_cursor() {
+    if(instance.pos.x != 0 && instance.pos.y != 0)
+        return 0;
     instance.pos.x = 400u;
     instance.pos.y = 300u;
     instance.isLbPressed = false;

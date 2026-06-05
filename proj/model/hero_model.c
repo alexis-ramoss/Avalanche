@@ -4,6 +4,7 @@
 
 #include "game.h"
 #include "hero_model.h"
+#include "prefs.h"
 
 static hero_t hero;
 
@@ -60,7 +61,7 @@ void hero_update_physics() {
 
     if (hero.vx != 0.0f || hero.vy != 0.0f) {
         hero.animation_timer++;
-        if (hero.animation_timer >= (int)(ANIMATION_SPEED * ((float)FPS / (float)sys_hz()))) {
+        if (hero.animation_timer >= (int)(ANIMATION_SPEED * ((float)get_fps() / (float)sys_hz()))) {
             hero.sprite_num = (hero.sprite_num % HERO_SPRITE_NUM) + 1;
             hero.animation_timer = 0;
         }

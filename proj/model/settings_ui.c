@@ -3,6 +3,7 @@
 #include "settings_ui.h"
 #include "setting_model.h"
 #include "text_button_model.h"
+#include "prefs.h"
 
 static setting settings[SETTINGS_BUTTON_COUNT];
 
@@ -26,8 +27,8 @@ static const char *sound_options[] = {
     "ON"
 };
 
-int add_setting(const char* title, const char** options, uint8_t count, position pos, uint16_t width, uint16_t height, ButtonAction action) {
-    return init_setting(&settings[btn_count++], title, options, count, pos, width, height, action);
+int add_setting(const char* title, const char** options, uint8_t count, uint8_t selected, position pos, uint16_t width, uint16_t height, ButtonAction action) {
+    return init_setting(&settings[btn_count++], title, options, count, selected, pos, width, height, action);
 }
 
 int init_settings_ui() {
@@ -35,9 +36,9 @@ int init_settings_ui() {
     int r = 0;
     r |= init_text_button(&back_button, "BACK", 0x00ff0000, (position) {400, 420}, 32, ACTION_BACK);
 
-    r |= add_setting("FRAMERATE", fps_options, 2, (position) {200, 250}, 300, 16, ACTION_FPS);
-    r |= add_setting("DIFFICULTY", difficulty_options, 3, (position) {200, 300}, 300, 16, ACTION_DIFFICULTY);
-    r |= add_setting("SOUND", sound_options, 2, (position) {200, 350}, 300, 16, ACTION_SOUND);
+    r |= add_setting("FRAMERATE", fps_options, 2, get_fps() == 30 ? 0 : 1, (position) {200, 250}, 300, 16, ACTION_FPS);
+    r |= add_setting("DIFFICULTY", difficulty_options, 3, get_difficulty(),(position) {200, 300}, 300, 16, ACTION_DIFFICULTY);
+    r |= add_setting("SOUND", sound_options, 2, is_sound_on() ? 1 : 0, (position) {200, 350}, 300, 16, ACTION_SOUND);
     return r;
 }
 

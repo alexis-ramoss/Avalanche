@@ -20,6 +20,12 @@ typedef enum {
     EXIT
 } GameState;
 
+typedef enum {
+    EASY,
+    MEDIUM,
+    HARD
+} Difficulty;
+
 int game_init();
 
 int game_exit();

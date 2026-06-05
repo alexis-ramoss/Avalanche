@@ -21,6 +21,7 @@
 #include "display_text.h"
 #include "settings_ui.h"
 #include "settings.h"
+#include "prefs.h"
 
 int ipc_status;
 message msg;
@@ -161,7 +162,7 @@ int game_tick() {
                 BIT(timer_bit_no)) { /* subscribed interrupt */
                                      /* process it */
                 timer_int_handler();
-                if (get_int_counter() % (sys_hz() / FPS) == 0) {
+                if (get_int_counter() % (sys_hz() / get_fps()) == 0) {
                     switch (state) {
                     case MAIN_MENU:
                         if (state_change) {
@@ -342,6 +343,15 @@ void handle_button_action(ButtonAction action) {
             break;
         case ACTION_BACK:
             game_set_state(MAIN_MENU);
+            break;
+        case ACTION_FPS:
+            toggle_fps();
+            break;
+        case ACTION_DIFFICULTY:
+            toggle_difficulty();
+            break;
+        case ACTION_SOUND:
+            toggle_sound();
             break;
         default:
             break;

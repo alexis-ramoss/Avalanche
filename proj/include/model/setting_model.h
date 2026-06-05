@@ -16,7 +16,7 @@ typedef struct setting {
     ButtonAction action;
 } setting;
 
-int init_setting(setting* setting, const char* title, const char** options, uint8_t count, position pos, uint16_t width, uint16_t height, ButtonAction action);
+int init_setting(setting* setting, const char* title, const char** options, uint8_t count, uint8_t selected, position pos, uint16_t width, uint16_t height, ButtonAction action);
 
 bool is_setting_collision(setting* setting, uint16_t x, uint16_t y);
 
