@@ -15,6 +15,7 @@
 typedef enum {
     MAIN_MENU,
     PLAYING,
+    MULTIPLAYER,
     SCOREBOARD,
     EXIT
 } GameState;

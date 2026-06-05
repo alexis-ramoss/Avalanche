@@ -1,42 +1,20 @@
-# Makefile for the serial_port library
-
-# Name of the library to be created
-LIB = libserial_port.a
-
-# C source files for the library
+# source code files to be compiled
 SRCS = serial_port.c
 
-# Object files to be generated from source files
-OBJS = $(SRCS:.c=.o)
+# additional compilation flags
+# "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set
+CFLAGS += -pedantic -I../lab2
 
-# Include directory for LCOM headers.
-# This path is relative to this Makefile's location.
-LCOM_INC_DIR = ../.minix-src/include
+# list of library dependencies
+DPADD += ${LIBLCF} ${LIB_NAME} ../lab2/libutils.a
+LDADD += -llcf -L. -L../lab2 -lserial_port -lutils
 
-# Compiler and its flags
-CC = lcc
-CFLAGS = -Wall -Wextra -Werror -std=c11 -D__LCOM__ -I$(LCOM_INC_DIR)
+LIB_NAME = libserial_port.a                       # The name filename for your library
+LIB_SRCS = serial_port.c                          # The source files to include
+LIB_OBJS = ${LIB_SRCS:.c=.o}                # The rule used to convert your .c source files in .o object files
+CLEANFILES += ${LIB_NAME} ${LIB_OBJS}       # Add the library file and object files to the files to be cleaned
 
-# Archiver program
-AR = ar
-
-# Default target
-.PHONY: all
-all: $(LIB)
-
-# Rule to create the static library from object files
-$(LIB): $(OBJS)
-	$(AR) rcs $@ $^
-
-# Rule to compile C source files into object files
-%.o: %.c serial_port.h
-	$(CC) $(CFLAGS) -c $< -o $@
-
-# Target to clean up generated files
-.PHONY: clean
-clean:
-	rm -f $(OBJS) $(LIB)
-
-# Target to re-build the library from scratch
-.PHONY: re
-re: clean all
+all: lib                                    # Instruct make run the lib compilation target before building the lab3 program
+lib: ${LIB_OBJS} # Define the lib compilation target, with its dependency source files
+	ar rcs ${LIB_NAME} ${LIB_OBJS}
+# Otherwise you will get a "missing separator" error!

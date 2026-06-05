@@ -74,12 +74,6 @@ int set_fcr(uint8_t fcr) {
     return 0;
 }
 
-int fifo_en() {
-    uint8_t fcr = 0x00;
-    fcr |= FCR_EN_1;
-    return set_fcr(fcr);
-}
-
 int ier_enable_transmit_lsr() {
     uint8_t ier;
     
@@ -123,7 +117,7 @@ int send_char(uint8_t char_send) {
 }
 
 // Cleanup
-int serp_undo() {
+int serial_port_undo() {
     sys_irqrmpolicy(&serial_hook_id);
     
     if (set_fcr(0x00))

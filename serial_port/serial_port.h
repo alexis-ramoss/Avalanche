@@ -36,6 +36,15 @@
 /* FCR (FIFO Control Register) Flags */
 #define FCR_EN_1           BIT(0) /* Enable FIFOs */
 
+/* IIR (Interrupt Identification Register) Flags */
+#define IIR_INT_NOT_PENDING BIT(0)
+#define IIR_ID_MASK        0x0E
+#define IIR_RX_DATA        0x04
+#define IIR_CHAR_TIMEOUT   0x0C
+
+/* LSR (Line Status Register) Flags */
+#define LSR_RX_DATA        BIT(0)
+
 /* Function Prototypes */
 
 // Register Access Functions (Getters)
@@ -59,6 +68,6 @@ int serial_subscribe_int(uint8_t *bit_no);
 int send_char(uint8_t char_send);
 
 // Cleanup Functions
-int serp_undo();
+int serial_port_undo();
 
 #endif /* _SERIAL_PORT_H_ */

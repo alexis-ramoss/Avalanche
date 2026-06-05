@@ -5,6 +5,7 @@
 #include "utils.h"
 #include "graphics_card.h"
 #include "mouse.h"
+#include "serial_port.h"
 
 #include "game.h"
 #include "main_menu.h"
@@ -18,6 +19,7 @@
 #include "button_view.h"
 #include "main_menu_ui.h"
 #include "button_model.h"
+#include "serial_data.h"
 
 int ipc_status;
 message msg;
@@ -26,6 +28,7 @@ int r;
 uint8_t timer_bit_no;
 uint8_t mouse_bit_no;
 uint8_t kbd_bit_no;
+uint8_t serial_bit_no;
 
 
 GameState state;
@@ -35,8 +38,6 @@ uint8_t scancode[2];
 
 uint8_t mouse_packet[3];
 uint8_t curr_byte = 0;
-
-
 
 int game_init() {
     if (access_vram_buffer(VBE_MODE_8_8_8) != OK) {
@@ -62,6 +63,15 @@ int game_init() {
     if ((r = mouse_subscribe_int(&mouse_bit_no)) != 0) {
         return 1;
     }
+    
+    if ((r = serial_subscribe_int(&serial_bit_no)) != OK) {
+        return 1;
+    }
+
+    set_bit_rate(1);
+    setup_lcr(8, 1);
+    ier_enable_receive();
+    fifo_en();
 
     state = MAIN_MENU;
     state_change = true;
@@ -89,6 +99,8 @@ int game_exit() {
 
     if ((r = kbd_unsubscribe_int()) != OK)
         return 1;
+        
+    serial_port_undo();
 
     return 0;
 }
@@ -175,6 +187,10 @@ int game_tick() {
                             main_menu_exit();
                             game_set_state(PLAYING);
                             scancode[0] = 0;
+                        } else if (scancode[0] == 0x12) { // Make E (Test Multiplayer)
+                            main_menu_exit();
+                            game_set_state(MULTIPLAYER);
+                            scancode[0] = 0;
                         } else if (scancode[0] == SCAN_BREAK_ESC) {
                             main_menu_exit();
                             game_set_state(EXIT);
@@ -183,6 +199,7 @@ int game_tick() {
                         break;
 
                     case PLAYING:
+                    case MULTIPLAYER:
                         if (state_change) {
                             scancode[0] = 0;
                             if (arena_init() != OK)
@@ -227,6 +244,10 @@ int game_tick() {
 
                 if (get_scancode_ready()) {
                     scancode[0] = get_scancode();
+                    
+                    // Send keyboard input to remote player
+                    send_char('K');
+                    send_char(scancode[0]);
                 }
             }
 
@@ -239,6 +260,12 @@ int game_tick() {
                 || (curr_byte == 0 && !(data & BIT(3)))) { // Synchronize byte number
                     break;
                 }
+                
+                // Send mouse input to remote player
+                if (curr_byte == 0) {
+                    send_char('M');
+                }
+                send_char(data);
 
                 mouse_packet[curr_byte++] = data;
                 curr_byte %= 3;
@@ -262,6 +289,24 @@ int game_tick() {
                     }
 
                     update_button_hover(pos.x, pos.y);
+                }
+            }
+            
+            if (msg.m_notify.interrupts & BIT(serial_bit_no)) {
+                uint8_t iir;
+                get_iir(&iir);
+                
+                if (!(iir & IIR_INT_NOT_PENDING)) { // If interrupt is pending
+                    if ((iir & IIR_ID_MASK) == IIR_RX_DATA || (iir & IIR_ID_MASK) == IIR_CHAR_TIMEOUT) { // Received Data Available or Character Timeout
+                        uint8_t lsr;
+                        get_lsr(&lsr);
+                        while (lsr & LSR_RX_DATA) { // While data ready in Receiver Buffer Register
+                            uint8_t data;
+                            util_sys_inb(COM1_ADDR, &data); // Read character
+                            process_serial_data(data);
+                            get_lsr(&lsr);
+                        }
+                    }
                 }
             }
             break;
