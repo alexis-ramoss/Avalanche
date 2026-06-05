@@ -32,14 +32,6 @@ void hero_init(float x, float y);
 
 hero_t *get_hero();
 
-int get_weapon_offset();
-
-void set_weapon_offset(int offset);
-
-void hero_set_accelaration(float ax, float ay);
-
-void hero_set_weapon_fired(bool fired);
-
 void hero_update_physics();
 
 #endif // _HERO_MODEL_H_

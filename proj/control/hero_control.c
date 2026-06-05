@@ -18,7 +18,7 @@ void hero_action(uint8_t scancode){
         int total = (int)(sys_hz() / 2);
 
         if (elapsed > total) {
-            hero_set_weapon_fired(false);
+            get_hero()->weapon_fired = false;
             get_hero()->weapon_offset = 0;
         } else {
             get_hero()->weapon_offset = (WEAPON_MAX_HEIGHT * elapsed) / total;
@@ -56,16 +56,19 @@ void hero_action(uint8_t scancode){
 
 void hero_control_process_movement() {
     if (is_key_A_pressed && !is_key_D_pressed) {
-        hero_set_accelaration(-HERO_ACCELERATION, 0.0f);
+        get_hero()->ax = -HERO_ACCELERATION;
+        get_hero()->ay = 0.0f;
     } else if (is_key_D_pressed && !is_key_A_pressed) {
-        hero_set_accelaration(HERO_ACCELERATION, 0.0f);
+        get_hero()->ax = HERO_ACCELERATION;
+        get_hero()->ay = 0.0f;
     } else {
-        hero_set_accelaration(0.0f, 0.0f);
+        get_hero()->ax = 0.0f;
+        get_hero()->ay = 0.0f;
     }
 }
 
 void fire_weapon() {
     weapon_fire_start = get_int_counter();
-    hero_set_weapon_fired(true);
+    get_hero()->weapon_fired = true;
     get_hero()->weapon_offset = 0;
 }

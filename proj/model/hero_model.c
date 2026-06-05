@@ -25,20 +25,6 @@ hero_t* get_hero() {
     return &hero;
 }
 
-int get_weapon_offset() { return get_hero()->weapon_offset; }
-
-void set_weapon_offset(int offset) { get_hero()->weapon_offset = offset; }
-
-void hero_set_accelaration(float ax, float ay){
-    hero.ax = ax;
-    hero.ay = ay;
-}
-
-void hero_set_weapon_fired(bool fired) {
-    hero.weapon_fired = fired;
-}
-
-
 void hero_update_physics() {
     hero.vx += hero.ax;
     hero.vy += hero.ay;
