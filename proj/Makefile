@@ -6,7 +6,7 @@ PROG=proj
 
 # source code files to be compiled
 
-SRCS = main.c main_menu.c game.c arena.c hero_view.c hero_model.c hero_control.c button_model.c button_view.c cursor_model.c cursor_view.c main_menu_ui.c display_text.c
+SRCS = main.c main_menu.c game.c arena.c hero_view.c hero_model.c hero_control.c button_model.c button_view.c cursor_model.c cursor_view.c main_menu_ui.c display_text.c setting_model.c setting_view.c settings.c settings_ui.c text_button_model.c text_button_view.c
 
 # additional compilation flags
 # "-Wall -Wextra -Werror -I . -std=c11 -Wno-unused-parameter" are already set

@@ -15,6 +15,7 @@
 typedef enum {
     MAIN_MENU,
     PLAYING,
+    SETTINGS,
     SCOREBOARD,
     EXIT
 } GameState;
@@ -38,5 +39,7 @@ void arena_exit();
 int game_tick();
 
 void handle_button_action(ButtonAction action);
+
+void handle_mouse_packet(struct packet pp);
 
 #endif /* _GAME_H_ */

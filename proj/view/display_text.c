@@ -63,7 +63,7 @@ uint32_t get_letter_offset(char c, uint8_t size) {
     return 3 * (row * height * atlas_width + col * width);
 }
 
-int draw_text(char* text, uint16_t x, uint16_t y, uint8_t size, uint32_t color) {
+int draw_text(const char* text, uint16_t x, uint16_t y, uint8_t size, uint32_t color) {
     xpm_image_t atlas = size == SMALL_FONT_W ? img_atlas_small : img_atlas_large;
     uint8_t* bytes = atlas.bytes;
     int i = 0;
@@ -75,6 +75,16 @@ int draw_text(char* text, uint16_t x, uint16_t y, uint8_t size, uint32_t color) 
         x += size;
     }
     return 0;
+}
+
+int draw_text_centered(const char* text, uint16_t x, uint16_t y, uint8_t size, uint32_t color) {
+    uint16_t width = size;
+    uint16_t height = width == SMALL_FONT_W ? SMALL_FONT_H : LARGE_FONT_H;
+
+    uint16_t length = 0;
+    while(text[length]) length++;
+
+    return draw_text(text, x - width * length / 2, y - height / 2, size, color);
 }
 
 int draw_letter(char c, uint16_t x, uint16_t y, uint8_t size, uint32_t color, uint8_t* bytes) {

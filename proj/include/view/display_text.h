@@ -15,8 +15,10 @@ void unload_atlas();
 
 uint32_t get_letter_offset(char c, uint8_t size);
 
-int draw_text(char* text, uint16_t x, uint16_t y, uint8_t size, uint32_t color);
+int draw_text(const char* text, uint16_t x, uint16_t y, uint8_t size, uint32_t color);
 
 int draw_letter(char c, uint16_t x, uint16_t y, uint8_t size, uint32_t color, uint8_t* bytes);
+
+int draw_text_centered(const char* text, uint16_t x, uint16_t y, uint8_t size, uint32_t color);
 
 #endif /* _DISPLAY_TEXT_H_ */

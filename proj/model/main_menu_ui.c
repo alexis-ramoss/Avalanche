@@ -24,7 +24,7 @@ int on_button_press(uint16_t x, uint16_t y, bool is_pressed) {
 
     for (size_t i = 0; i < btn_count; i++) {
         button *ptr = &buttons[i];
-        bool colliding = is_collision(ptr, x, y);
+        bool colliding = is_button_collision(ptr, x, y);
 
         if (is_pressed) {
             if (colliding) {
@@ -41,7 +41,7 @@ int on_button_press(uint16_t x, uint16_t y, bool is_pressed) {
 
 void update_button_hover(uint16_t x, uint16_t y) {
     for (size_t i = 0; i < btn_count; i++) {
-        buttons[i].isHovered = is_collision(&buttons[i], x, y);
+        buttons[i].isHovered = is_button_collision(&buttons[i], x, y);
     }
 }
 

@@ -8,6 +8,7 @@
 #include "main_menu_ui.h"
 #include "assets/snowy_mountains.xpm"
 #include "assets/snowstorm_logo.xpm"
+#include "display_text.h"
 
 #define LOGO_X 400
 #define LOGO_Y 120
