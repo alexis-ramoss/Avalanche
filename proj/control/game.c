@@ -198,6 +198,15 @@ int game_tick() {
                         hero_action(scancode[0]);
                         snowballs_update();
 
+                        if (snowballs_hit_player((int)get_hero()->x,
+                                                 (int)get_hero()->y,
+                                                 HERO_WIDTH,
+                                                 HERO_HEIGHT)) {
+                            arena_exit();
+                            game_set_state(MAIN_MENU);
+                            break;
+                        }
+
                         if (get_hero()->weapon_fired) {
                             int offset = get_weapon_offset();
                             int harpoon_x = get_hero()->x + HERO_WIDTH / 2;

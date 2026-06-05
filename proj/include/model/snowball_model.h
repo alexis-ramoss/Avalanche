@@ -28,6 +28,8 @@ void snowballs_update();
 
 bool snowballs_hit_by_harpoon(int harpoon_x, int y_top, int y_bottom);
 
+bool snowballs_hit_player(int player_x, int player_y, int player_w, int player_h);
+
 size_t get_snowball_count();
 
 snowball_t *get_snowballs();

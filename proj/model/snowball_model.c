@@ -140,6 +140,45 @@ static bool does_harpoon_hit_ball(const snowball_t *ball, int x, int y1, int y2)
     return (dx * dx + dy * dy) <= radius * radius;
 }
 
+static int clamp_int(int value, int min, int max) {
+    if (value < min) {
+        return min;
+    }
+
+    if (value > max) {
+        return max;
+    }
+
+    return value;
+}
+
+bool snowballs_hit_player(int player_x, int player_y, int player_w, int player_h) {
+    int player_right = player_x + player_w;
+    int player_bottom = player_y + player_h;
+
+    for (int i = 0; i < MAX_SNOWBALLS; i++) {
+        if (!snowballs[i].active) {
+            continue;
+        }
+
+        int radius = snowball_get_radius(snowballs[i].size);
+        int cx = (int)snowballs[i].x;
+        int cy = (int)snowballs[i].y;
+
+        int closest_x = clamp_int(cx, player_x, player_right);
+        int closest_y = clamp_int(cy, player_y, player_bottom);
+
+        int dx = cx - closest_x;
+        int dy = cy - closest_y;
+
+        if (dx * dx + dy * dy <= radius * radius) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 bool snowballs_hit_by_harpoon(int harpoon_x, int y_top, int y_bottom) {
     if (y_top > y_bottom) {
         int tmp = y_top;
