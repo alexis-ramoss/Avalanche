@@ -11,6 +11,7 @@ typedef enum {
     ACTION_SOUND,
     ACTION_DIFFICULTY,
     ACTION_BACK,
+    ACTION_CURSOR,
 } ButtonAction;
 
 typedef struct button {

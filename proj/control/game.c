@@ -356,8 +356,8 @@ void handle_button_action(ButtonAction action) {
         case ACTION_DIFFICULTY:
             toggle_difficulty();
             break;
-        case ACTION_SOUND:
-            toggle_sound();
+        case ACTION_CURSOR:
+            toggle_cursor();
             break;
         default:
             break;

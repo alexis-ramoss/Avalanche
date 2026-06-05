@@ -15,5 +15,9 @@ bool is_sound_on();
 
 void toggle_sound();
 
+bool is_cursor_small();
+
+void toggle_cursor();
+
 #endif /* _PREFS_H_ */
 

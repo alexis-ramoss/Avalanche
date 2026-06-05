@@ -23,8 +23,8 @@ static const char *difficulty_options[] = {
 };
 
 static const char *sound_options[] = {
-    "OFF",
-    "ON"
+    "SMALL",
+    "LARGE"
 };
 
 int add_setting(const char* title, const char** options, uint8_t count, uint8_t selected, position pos, uint16_t width, uint16_t height, ButtonAction action) {
@@ -38,7 +38,7 @@ int init_settings_ui() {
 
     r |= add_setting("FRAMERATE", fps_options, 2, get_fps() == 30 ? 0 : 1, (position) {200, 250}, 300, 16, ACTION_FPS);
     r |= add_setting("DIFFICULTY", difficulty_options, 3, get_difficulty(),(position) {200, 300}, 300, 16, ACTION_DIFFICULTY);
-    r |= add_setting("SOUND", sound_options, 2, is_sound_on() ? 1 : 0, (position) {200, 350}, 300, 16, ACTION_SOUND);
+    r |= add_setting("CURSOR", sound_options, 2, is_cursor_small() ? 0 : 1, (position) {200, 350}, 300, 16, ACTION_CURSOR);
     return r;
 }
 
