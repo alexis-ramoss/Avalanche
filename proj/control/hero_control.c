@@ -12,7 +12,7 @@ static bool is_key_D_pressed = false;
 static int weapon_fire_start = 0;
 
 
-void hero_action(uint8_t scancode){
+void hero_update() {
     if (get_hero()->weapon_fired) {
         int elapsed = get_int_counter() - weapon_fire_start;
         int total = (int)(sys_hz() / 2);
@@ -27,31 +27,42 @@ void hero_action(uint8_t scancode){
         get_hero()->weapon_offset = 0;
     }
 
-    switch (scancode) {
-    case SCAN_MAKE_D:
-        is_key_D_pressed = true;
-        break;
-    case SCAN_MAKE_A:
-        is_key_A_pressed = true;
-        break;
-    case SCAN_BREAK_D:
-        is_key_D_pressed = false;
-        break;
-    case SCAN_BREAK_A:
-        is_key_A_pressed = false;
-        break;
-    case SCAN_MAKE_SPACE:
-        if (!get_hero()->weapon_fired) {
-            fire_weapon();
-        }
-        break;
-    default:
-        break;
-    }
-
     hero_control_process_movement();
-
     hero_update_physics();
+}
+
+void hero_handle_key(uint8_t scancode) {
+    switch (scancode) {
+        case SCAN_MAKE_D:
+            is_key_D_pressed = true;
+            break;
+
+        case SCAN_MAKE_A:
+            is_key_A_pressed = true;
+            break;
+
+        case SCAN_BREAK_D:
+            is_key_D_pressed = false;
+            break;
+
+        case SCAN_BREAK_A:
+            is_key_A_pressed = false;
+            break;
+
+        case SCAN_MAKE_SPACE:
+            if (!get_hero()->weapon_fired) {
+                fire_weapon();
+            }
+            break;
+
+        default:
+            break;
+    }
+}
+
+void hero_control_reset() {
+    is_key_A_pressed = false;
+    is_key_D_pressed = false;
 }
 
 void hero_control_process_movement() {

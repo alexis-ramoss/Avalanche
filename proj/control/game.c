@@ -210,13 +210,14 @@ int game_tick() {
                             return 1;
 
                         hud_update();
-                        hero_action(scancode[0]);
+                        hero_update();
                         snowballs_update();
 
                         if (snowballs_hit_player((int)get_hero()->x,
                                                  (int)get_hero()->y,
                                                  HERO_WIDTH,
                                                  HERO_HEIGHT)) {
+                            hero_control_reset();
                             arena_exit();
                             game_set_state(MAIN_MENU);
                             break;
@@ -273,6 +274,7 @@ int game_tick() {
                         vg_flip_page();
 
                         if (scancode[0] == SCAN_BREAK_ESC) {
+                            hero_control_reset();
                             arena_exit();
                             game_set_state(MAIN_MENU);
                         }
@@ -311,6 +313,10 @@ int game_tick() {
 
                 if (get_scancode_ready()) {
                     scancode[0] = get_scancode();
+
+                    if (state == PLAYING) {
+                        hero_handle_key(scancode[0]);
+                    }
                 }
             }
 
