@@ -26,7 +26,7 @@ void snowballs_init();
 
 void snowballs_update();
 
-int snowballs_hit_by_harpoon(int harpoon_x, int y_top, int y_bottom);
+bool snowballs_hit_by_harpoon(int harpoon_x, int y_top, int y_bottom);
 
 bool snowballs_hit_player(int player_x, int player_y, int player_w, int player_h);
 

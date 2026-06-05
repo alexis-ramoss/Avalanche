@@ -239,9 +239,10 @@ int game_tick() {
 
                             if (points > 0) {
                                 hud_add_score(points);
-                                hero_set_weapon_fired(false);
-                                set_weapon_offset(0);
+                                get_hero()->weapon_fired = false;
+                                get_hero()->weapon_offset = 0;
                             }
+                        }
 
                         if (draw_snowballs() != OK)
                             return 1;
