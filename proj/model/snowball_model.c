@@ -21,6 +21,7 @@ static const float snowball_bounce_speed[SNOWBALL_SIZE_COUNT] = {
     5.5f * SNOWBALL_BOUNCE_BOOST
 };
 static const float snowball_horizontal_speed[SNOWBALL_SIZE_COUNT] = {2.0f, 2.4f, 2.9f};
+static const int snowball_points[SNOWBALL_SIZE_COUNT] = {100, 200, 400};
 
 static int get_ground_y() {
     return GROUND_LEVEL_HEIGHT;
@@ -203,11 +204,12 @@ bool snowballs_hit_by_harpoon(int harpoon_x, int y_top, int y_bottom) {
     }
 
     if (hit_idx >= 0) {
+        int points = snowball_points[snowballs[hit_idx].size];
         split_snowball(hit_idx);
-        return true;
+        return points;
     }
 
-    return false;
+    return 0;
 }
 
 void snowballs_update() {

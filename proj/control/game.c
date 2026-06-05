@@ -16,6 +16,8 @@
 #include "hero_control.h"
 #include "hero_model.h"
 #include "hero_view.h"
+#include "hud_model.h"
+#include "hud_view.h"
 #include "kbd_scancodes.h"
 #include "main_menu.h"
 #include "main_menu_ui.h"
@@ -143,6 +145,7 @@ int arena_init() {
 
     hero_init(MIDDLE_SCREEN_X - HERO_WIDTH/2, GROUND_LEVEL_HEIGHT - HERO_HEIGHT);
     snowballs_init();
+    hud_init();
 
     return 0;
 }
@@ -206,6 +209,7 @@ int game_tick() {
                         if (draw_arena() != OK)
                             return 1;
 
+                        hud_update();
                         hero_action(scancode[0]);
                         snowballs_update();
 
@@ -223,13 +227,21 @@ int game_tick() {
                             int harpoon_x = get_hero()->x + HERO_WIDTH / 2;
                             int harpoon_top = get_hero()->y + HERO_HEIGHT / 2 - offset;
                             int harpoon_bottom = get_hero()->y + HERO_HEIGHT / 2;
+                            int points = snowballs_hit_by_harpoon(harpoon_x,
+                                                                  harpoon_top,
+                                                                  harpoon_bottom);
 
                             if (snowballs_hit_by_harpoon(harpoon_x, harpoon_top,
                                                          harpoon_bottom)) {
                                 get_hero()->weapon_fired = false;
                                 get_hero()->weapon_offset = 0;
                             }
-                        }
+
+                            if (points > 0) {
+                                hud_add_score(points);
+                                hero_set_weapon_fired(false);
+                                set_weapon_offset(0);
+                            }
 
                         if (draw_snowballs() != OK)
                             return 1;
@@ -253,6 +265,9 @@ int game_tick() {
                                             Yoffset) != OK)
                                 return 1;
                         }
+
+                        if (draw_hud() != OK)
+                            return 1;
 
                         vg_flip_page();
 
