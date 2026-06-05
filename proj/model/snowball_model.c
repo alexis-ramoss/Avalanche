@@ -21,7 +21,7 @@ static int get_ground_y() {
 }
 
 int snowball_get_radius(SnowballSize size) {
-    if (size < 0 || size >= SNOWBALL_SIZE_COUNT) {
+    if (size >= SNOWBALL_SIZE_COUNT) {
         return 0;
     }
 
