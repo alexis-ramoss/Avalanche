@@ -6,22 +6,24 @@
 #include "graphics_card.h"
 #include "mouse.h"
 
-#include "game.h"
-#include "main_menu.h"
 #include "arena.h"
-#include "hero_view.h"
-#include "hero_model.h"
-#include "hero_control.h"
-#include "kbd_scancodes.h"
+#include "button_model.h"
+#include "button_view.h"
 #include "cursor_model.h"
 #include "cursor_view.h"
-#include "button_view.h"
-#include "main_menu_ui.h"
-#include "button_model.h"
 #include "display_text.h"
-#include "settings_ui.h"
-#include "settings.h"
+#include "game.h"
+#include "hero_control.h"
+#include "hero_model.h"
+#include "hero_view.h"
+#include "kbd_scancodes.h"
+#include "main_menu.h"
+#include "main_menu_ui.h"
 #include "prefs.h"
+#include "settings.h"
+#include "settings_ui.h"
+#include "snowball_model.h"
+#include "snowball_view.h"
 
 int ipc_status;
 message msg;
@@ -140,6 +142,7 @@ int arena_init() {
     state_change = false;
 
     hero_init(MIDDLE_SCREEN_X - HERO_WIDTH/2, GROUND_LEVEL_HEIGHT - HERO_HEIGHT);
+    snowballs_init();
 
     return 0;
 }
@@ -204,6 +207,32 @@ int game_tick() {
                             return 1;
 
                         hero_action(scancode[0]);
+                        snowballs_update();
+
+                        if (snowballs_hit_player((int)get_hero()->x,
+                                                 (int)get_hero()->y,
+                                                 HERO_WIDTH,
+                                                 HERO_HEIGHT)) {
+                            arena_exit();
+                            game_set_state(MAIN_MENU);
+                            break;
+                        }
+
+                        if (get_hero()->weapon_fired) {
+                            int offset = get_weapon_offset();
+                            int harpoon_x = get_hero()->x + HERO_WIDTH / 2;
+                            int harpoon_top = get_hero()->y + HERO_HEIGHT / 2 - offset;
+                            int harpoon_bottom = get_hero()->y + HERO_HEIGHT / 2;
+
+                            if (snowballs_hit_by_harpoon(harpoon_x, harpoon_top,
+                                                         harpoon_bottom)) {
+                                hero_set_weapon_fired(false);
+                                set_weapon_offset(0);
+                            }
+                        }
+
+                        if (draw_snowballs() != OK)
+                            return 1;
 
                         if (draw_hero(get_hero()->x, get_hero()->y,
                                       get_hero()->sprite_num,

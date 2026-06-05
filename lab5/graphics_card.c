@@ -6,6 +6,7 @@ static char *video_mem;
 static char *draw_mem;
 static vbe_mode_info_t vbe_mode_info;
 static unsigned bytes_per_pixel;
+static size_t frame_buffer_size;
 static uint8_t current_buffer = 0;
 
 int(set_video_mode)(uint16_t mode){
@@ -36,7 +37,8 @@ int(access_vram_buffer)(uint16_t mode){
     vram_base_addr = (unsigned int) vbe_mode_info.PhysBasePtr;
 
     bytes_per_pixel = (vbe_mode_info.BitsPerPixel + 7) / 8;
-    vram_size = vbe_mode_info.XResolution * vbe_mode_info.YResolution * bytes_per_pixel;
+    frame_buffer_size = (size_t)vbe_mode_info.BytesPerScanLine * vbe_mode_info.YResolution;
+    vram_size = (unsigned int)frame_buffer_size;
 
     /* Grant memory mapping permissions */
     mem_range.mr_base = (phys_bytes)vram_base_addr;
@@ -52,7 +54,7 @@ int(access_vram_buffer)(uint16_t mode){
         panic("couldn't map video memory");
 
     current_buffer = 0;
-    draw_mem = video_mem + vram_size;
+    draw_mem = video_mem + frame_buffer_size;
 
     return 0;
 }
@@ -97,8 +99,7 @@ int(vg_flip_page)() {
     } else {
         reg.dx = 0;
         current_buffer = 0;
-        draw_mem = video_mem + (vbe_mode_info.XResolution *
-                                vbe_mode_info.YResolution * bytes_per_pixel);
+        draw_mem = video_mem + frame_buffer_size;
     }
 
     if (sys_int86(&reg) != 0) {
