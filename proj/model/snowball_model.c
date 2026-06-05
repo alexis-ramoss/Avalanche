@@ -2,12 +2,15 @@
 
 #include <stdlib.h>
 
+#include "prefs.h"
 #include "game.h"
 #include "snowball_model.h"
 #include "timer.h"
 
 #define SNOWBALL_GRAVITY 0.20f
 #define SPAWN_INTERVAL_SECONDS 10
+
+#define SPAWN_DIFFICULTY_DEBUFF_SECONDS 2
 
 static snowball_t snowballs[MAX_SNOWBALLS];
 static int last_spawn_tick = 0;
@@ -213,7 +216,7 @@ bool snowballs_hit_by_harpoon(int harpoon_x, int y_top, int y_bottom) {
 }
 
 void snowballs_update() {
-    int spawn_interval = SPAWN_INTERVAL_SECONDS * (int)sys_hz();
+    int spawn_interval = (SPAWN_INTERVAL_SECONDS - get_difficulty() * SPAWN_DIFFICULTY_DEBUFF_SECONDS ) * (int)sys_hz();
     int now = get_int_counter();
 
     if (now - last_spawn_tick >= spawn_interval) {

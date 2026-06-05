@@ -1,6 +1,6 @@
 #include "game.h"
 
-static uint8_t fps = 30;
+static uint8_t fps = FPS;
 
 static Difficulty difficulty = EASY;
 
@@ -10,7 +10,7 @@ static bool cursor_small = true;
 
 uint8_t get_fps() { return fps; }
 
-void toggle_fps() { if(fps == 30) fps = 60; else fps = 30; }
+void toggle_fps() { fps = fps == 30 ? 60 : 30; }
 
 Difficulty get_difficulty() { return difficulty; }
 
