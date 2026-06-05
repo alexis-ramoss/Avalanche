@@ -26,6 +26,10 @@ static int get_ground_y() {
     return GROUND_LEVEL_HEIGHT;
 }
 
+static int get_max_x_for_radius(int radius) {
+    return (H_RES - 1) - radius;
+}
+
 int snowball_get_radius(SnowballSize size) {
     if (size >= SNOWBALL_SIZE_COUNT) {
         return 0;
@@ -56,8 +60,8 @@ static void spawn_ball(SnowballSize size, float x, float y, float vx, float vy) 
         x = radius;
     }
 
-    if (x > H_RES - radius) {
-        x = H_RES - radius;
+    if (x > get_max_x_for_radius(radius)) {
+        x = get_max_x_for_radius(radius);
     }
 
     if (y < radius) {
@@ -191,8 +195,8 @@ void snowballs_update() {
         if (ball->x - radius <= 0) {
             ball->x = radius;
             ball->vx = -ball->vx;
-        } else if (ball->x + radius >= H_RES) {
-            ball->x = H_RES - radius;
+        } else if (ball->x + radius >= H_RES - 1) {
+            ball->x = get_max_x_for_radius(radius);
             ball->vx = -ball->vx;
         }
 
