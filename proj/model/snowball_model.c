@@ -12,8 +12,14 @@
 static snowball_t snowballs[MAX_SNOWBALLS];
 static int last_spawn_tick = 0;
 
+#define SNOWBALL_BOUNCE_BOOST 1.15f
+
 static const int snowball_radius[SNOWBALL_SIZE_COUNT] = {42, 28, 16};
-static const float snowball_bounce_speed[SNOWBALL_SIZE_COUNT] = {7.2f, 6.3f, 5.5f};
+static const float snowball_bounce_speed[SNOWBALL_SIZE_COUNT] = {
+    7.2f * SNOWBALL_BOUNCE_BOOST,
+    6.3f * SNOWBALL_BOUNCE_BOOST,
+    5.5f * SNOWBALL_BOUNCE_BOOST
+};
 static const float snowball_horizontal_speed[SNOWBALL_SIZE_COUNT] = {2.0f, 2.4f, 2.9f};
 
 static int get_ground_y() {
