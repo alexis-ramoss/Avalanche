@@ -7,6 +7,10 @@ typedef enum {
     ACTION_START,
     ACTION_EXIT,
     ACTION_SETTINGS,
+    ACTION_FPS,
+    ACTION_SOUND,
+    ACTION_DIFFICULTY,
+    ACTION_BACK,
 } ButtonAction;
 
 typedef struct button {
@@ -27,7 +31,7 @@ uint16_t get_height(button* button);
 
 position get_position(button* button);
 
-bool is_collision(button* button, uint16_t x, uint16_t y);
+bool is_button_collision(button* button, uint16_t x, uint16_t y);
 
 void press_button(button* button);
 

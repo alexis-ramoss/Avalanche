@@ -22,7 +22,7 @@ uint16_t get_height(button* button) { return button->height; }
 
 position get_position(button* button) { return button->pos; }
 
-bool is_collision(button* button, uint16_t x, uint16_t y) {
+bool is_button_collision(button* button, uint16_t x, uint16_t y) {
     int left   = (int)button->pos.x - button->width / 2;
     int right  = (int)button->pos.x + button->width / 2;
     int top    = (int)button->pos.y - button->height / 2;

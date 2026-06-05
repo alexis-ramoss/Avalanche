@@ -18,6 +18,9 @@
 #include "button_view.h"
 #include "main_menu_ui.h"
 #include "button_model.h"
+#include "display_text.h"
+#include "settings_ui.h"
+#include "settings.h"
 
 int ipc_status;
 message msg;
@@ -109,6 +112,12 @@ int main_menu_init() {
     if (init_main_menu_ui() != OK) return 1;
     if (init_cursor() != OK) return 1;
     if (load_cursor() != OK) return 1;
+    if (load_atlas() != OK) return 1;
+
+    // settings
+
+    if(init_settings_ui() != OK) return 1;
+    if(load_settings() != OK) return 1;
     
     state_change = false;
 
@@ -119,6 +128,7 @@ void main_menu_exit() {
     unload_main_menu();
     unload_cursor();
     unload_buttons();
+    unload_settings();
 }
 
 int arena_init() {
@@ -215,7 +225,29 @@ int game_tick() {
                             game_set_state(MAIN_MENU);
                         }
                         break;
+                    case SETTINGS:
+                        if (state_change) {
+                            scancode[0] = 0;
+                            state_change = false;
+                        }
 
+                        if (draw_settings_bg() != OK)
+                            return 1;
+
+                        if (draw_settings_ui() != OK)
+                            return 1;
+
+                        if (draw_cursor() != OK)
+                            return 1;
+
+                        vg_flip_page();
+
+                        if (scancode[0] == SCAN_BREAK_ESC) {
+                            main_menu_exit();
+                            game_set_state(EXIT);
+                            scancode[0] = 0;
+                        }
+                    break;
                     default:
                         break;
                     }
@@ -247,21 +279,7 @@ int game_tick() {
 
                 if (curr_byte == 0) {
                     parse_mouse_packet(mouse_packet, &pp);
-                    update_cursor_position((int16_t)pp.delta_x, (int16_t)pp.delta_y);
-                    position pos = get_cursor_position();
-                    
-                    if (pp.lb) {
-                        if(press_cursor_lb()) {
-                            on_button_press(pos.x, pos.y, true);
-                            break;
-                        }
-                    } else if (release_cursor_lb()) {
-                        int action = on_button_press(pos.x, pos.y, false);
-                        if (action != -1)
-                            handle_button_action(action);
-                    }
-
-                    update_button_hover(pos.x, pos.y);
+                    handle_mouse_packet(pp);
                 }
             }
             break;
@@ -275,15 +293,55 @@ int game_tick() {
     return 0;
 }
 
+void handle_mouse_packet(struct packet pp) {
+    update_cursor_position((int16_t)pp.delta_x, (int16_t)pp.delta_y);
+    position pos = get_cursor_position();
+    switch(state) {
+        case MAIN_MENU:
+            if (pp.lb) {
+                if(press_cursor_lb()) {
+                    on_button_press(pos.x, pos.y, true);
+                    break;
+                }
+            } else if (release_cursor_lb()) {
+                int action = on_button_press(pos.x, pos.y, false);
+                if (action != -1)
+                    handle_button_action(action);
+            }
+            update_button_hover(pos.x, pos.y);
+        break;
+        case SETTINGS:
+            if (pp.lb) {
+                if(press_cursor_lb()) {
+                    on_setting_press(pos.x, pos.y, true);
+                    break;
+                }
+            } else if (release_cursor_lb()) {
+                int action = on_setting_press(pos.x, pos.y, false);
+                if (action != -1)
+                    handle_button_action(action);
+            }
+        break;
+        default:
+        break;
+    }
+}
+
 void handle_button_action(ButtonAction action) {
     switch(action) {
         case ACTION_START:
             main_menu_exit();
             game_set_state(PLAYING);
             break;
+        case ACTION_SETTINGS:
+            game_set_state(SETTINGS);
+            break;
         case ACTION_EXIT:
             main_menu_exit();
             game_set_state(EXIT);
+            break;
+        case ACTION_BACK:
+            game_set_state(MAIN_MENU);
             break;
         default:
             break;
