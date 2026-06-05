@@ -15,6 +15,7 @@ void hero_init(float x, float y) {
     hero.vy = 0.0f;
     hero.ax = 0.0f;
     hero.ay = 0.0f;
+    hero.lifes = 3;
     hero.weapon_fired = false;
     hero.weapon_offset = 0;
     hero.sprite_num = 1;

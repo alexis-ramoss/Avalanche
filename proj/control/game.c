@@ -217,8 +217,13 @@ int game_tick() {
                                                  (int)get_hero()->y,
                                                  HERO_WIDTH,
                                                  HERO_HEIGHT)) {
-                            arena_exit();
-                            game_set_state(MAIN_MENU);
+                            get_hero()->lifes--;
+                            get_hero()->x = MIDDLE_SCREEN_X - HERO_WIDTH/2;
+
+                            if (get_hero()->lifes <= 0){
+                                game_exit();
+                                game_set_state(MAIN_MENU);
+                            }
                             break;
                         }
 

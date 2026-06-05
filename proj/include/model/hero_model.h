@@ -21,6 +21,7 @@ typedef struct {
     float x, y;
     float vx, vy;
     float ax, ay;
+    int lifes;
     bool weapon_fired;
     int weapon_offset;
     int sprite_num;
